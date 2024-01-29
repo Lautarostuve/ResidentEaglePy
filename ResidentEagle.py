@@ -22,8 +22,18 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         self.image = pygame.image.load('assets/black.png')
         self.rect = self.image.get_rect(center = (pos_x,pos_y))
-    
         
+        self.x = pos_x
+        self.y = pos_y
+        
+    def update(self):
+        ...
+        
+        
+moving_down = False
+moving_up = False
+moving_left = False
+moving_right = False       
         
 class Crosshair(pygame.sprite.Sprite):
     def __init__(self):
@@ -34,6 +44,8 @@ class Crosshair(pygame.sprite.Sprite):
         
     def shoot(self):
         self.gunshot.play()
+        pygame.sprite.spritecollide(crosshair,zombie_group,True)
+        
         
     def update(self):
         self.rect.center = pygame.mouse.get_pos()
@@ -48,10 +60,6 @@ class Zombie(pygame.sprite.Sprite):
         self.rect.center = [pos_x,pos_y]
         
         
-moving_down = False
-moving_up = False
-moving_left = False
-moving_right = False
 
 eagle = Player(screen_width/2,screen_height/2)
 player_group = pygame.sprite.Group()
@@ -83,19 +91,20 @@ while running:
         
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_w:
-                moving_up = True
+                moving_up = True  
             if event.key == pygame.K_a:
                 moving_left = True
             if event.key == pygame.K_d:
                 moving_right = False
             if event.key == pygame.K_s:
                 moving_down = False   
-        
+            
+            
         if event.type == pygame.MOUSEBUTTONDOWN:
             crosshair.shoot()
                 
                 
-            
+    eagle.update()       
     cross_group.update() #SE ACTUALIZA EN CADA FRAME
     pygame.display.flip()        
     clock.tick(60)
