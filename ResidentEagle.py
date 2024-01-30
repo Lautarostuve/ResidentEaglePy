@@ -104,6 +104,18 @@ class Zombie(pygame.sprite.Sprite):
     def shooted(self):
         self.lifes -= 1
         self.die()
+        if self.lifes == 4:
+            self.image = pygame.image.load('assets/zombie4.png')
+        elif self.lifes == 3:
+            self.image = pygame.image.load('assets/zombie3.png')
+        elif self.lifes == 2:
+            self.image = pygame.image.load('assets/zombie2.png')
+        elif self.lifes == 1:
+            self.image = pygame.image.load('assets/zombie1.png')
+    
+            
+        
+            
     
     def die(self):
         if self.lifes == 0:
@@ -147,7 +159,7 @@ zombie_group = pygame.sprite.Group()
 
 def zombies_respawn(number):
     for i in range(number):
-        zombie = Zombie('assets/zombie.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
+        zombie = Zombie('assets/zombie5.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
         zombie_group.add(zombie)
     
 # BUCLE PRINCIPAL
