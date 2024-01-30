@@ -29,8 +29,8 @@ class Player(pygame.sprite.Sprite):
         
         self.count = 0
         self.momento_del_ataque = 0
-        
-        self.lifes = 5
+        #Cuidado porque puede estar en inmortal
+        self.lifes = 5000000000
         
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -62,7 +62,7 @@ class Player(pygame.sprite.Sprite):
         
         if  pygame.time.get_ticks() - self.momento_del_ataque > cooldown or self.count == 1:
             self.lifes -= 1
-            print(self.lifes)
+            print(f'Vidas: {self.lifes}')
             if self.lifes == 0:
                 self.kill()
             self.momento_del_ataque = pygame.time.get_ticks()
@@ -130,6 +130,8 @@ class Zombie(pygame.sprite.Sprite):
 ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
 pygame.time.set_timer(ZOMBIEMOVEMENT,200)
 
+ZOMBIERESPAWN = pygame.USEREVENT + 2 #creo el evento para el movimiento del zombie
+pygame.time.set_timer(ZOMBIERESPAWN,2000)
 
 # INSTANCIAR PERSONAJES
 eagle = Player(screen_width/2,screen_height/2)
@@ -143,13 +145,12 @@ cross_group.add(crosshair)
 
 zombie_group = pygame.sprite.Group()
 
-
-# BUCLE PRINCIPAL
-for i in range(5):
-    zombie = Zombie('assets/zombie.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
-    zombie_group.add(zombie)
+def zombies_respawn(number):
+    for i in range(number):
+        zombie = Zombie('assets/zombie.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
+        zombie_group.add(zombie)
     
-
+# BUCLE PRINCIPAL
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
@@ -179,6 +180,11 @@ while running:
             
         if event.type == ZOMBIEMOVEMENT:
             zombie_group.update()
+            
+        if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES DURANTE LOS PRIMEROS 30 SEGUNDOS
+            zombies_respawn(2)
+            if pygame.time.get_ticks() > 30000:
+                pygame.event.set_blocked(ZOMBIERESPAWN)
     
         
     eagle.update()       
