@@ -60,7 +60,9 @@ class Crosshair(pygame.sprite.Sprite):
         
     def shoot(self):
         self.gunshot.play()
-        pygame.sprite.spritecollide(crosshair,zombie_group,True)
+        for zombie in zombie_group:
+            if pygame.sprite.collide_rect(crosshair,zombie):
+                zombie.shooted()
         
         
     def update(self):
@@ -75,6 +77,15 @@ class Zombie(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = [pos_x,pos_y]
         
+        self.lifes = 5
+        
+    def shooted(self):
+        self.lifes -= 1
+        self.die()
+    
+    def die(self):
+        if self.lifes == 0:
+            self.kill()
         
 
 eagle = Player(screen_width/2,screen_height/2)
