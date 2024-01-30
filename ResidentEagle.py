@@ -77,6 +77,10 @@ class Zombie(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = [pos_x,pos_y]
         
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 10
+        
         self.lifes = 5
         
     def shooted(self):
@@ -86,6 +90,19 @@ class Zombie(pygame.sprite.Sprite):
     def die(self):
         if self.lifes == 0:
             self.kill()
+            
+    def update(self):
+        if eagle.x > self.x:
+            self.x += self.velocity
+        else:
+            self.x -= self.velocity
+        if eagle.y > self.y:
+            self.y += self.velocity
+        else:
+            self.y -= self.velocity
+        
+        self.rect.center = (self.x,self.y)
+        
         
 
 eagle = Player(screen_width/2,screen_height/2)
@@ -129,8 +146,11 @@ while running:
             
         if event.type == pygame.MOUSEBUTTONDOWN:
             crosshair.shoot()
-                
-                
+            
+    #Movimiento de los zombies
+    if pygame.time.get_ticks() % 1000 < 80:
+        zombie_group.update()            
+         
     eagle.update()       
     cross_group.update() #SE ACTUALIZA EN CADA FRAME
     pygame.display.flip()        
