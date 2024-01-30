@@ -10,11 +10,10 @@ pygame.display.set_caption('Resident Eagle')
 screen = pygame.display.set_mode((screen_width, screen_height))
 clock = pygame.time.Clock()
 running = True
-background = pygame.image.load('assets/fondoOscuro.jpeg')
+background = pygame.image.load('assets/cuadricula.jpg')
 center = (screen_width/2,screen_height/2)
-
-
 pygame.mouse.set_visible(False)
+
 
 
 class Player(pygame.sprite.Sprite):
@@ -25,15 +24,32 @@ class Player(pygame.sprite.Sprite):
         
         self.x = pos_x
         self.y = pos_y
+        self.velocity = 100
         
     def update(self):
-        ...
+        self.rect.center = (self.x,self.y)
         
+    def moveUp(self):
+        if self.y > 50: 
+            self.y -= self.velocity
+            self.update()
+    
+    def moveDown(self):
+        if self.y < screen_height - 100:
+            self.y += self.velocity
+            self.update()
         
-moving_down = False
-moving_up = False
-moving_left = False
-moving_right = False       
+    def moveLeft(self):
+        if self.x > 50:
+            self.x -= self.velocity
+            self.update()
+        
+    def moveRight(self):
+        if self.x < screen_width - 100:
+            self.x += self.velocity
+            self.update()
+        
+  
         
 class Crosshair(pygame.sprite.Sprite):
     def __init__(self):
@@ -91,13 +107,13 @@ while running:
         
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_w:
-                moving_up = True  
+                eagle.moveUp()  
             if event.key == pygame.K_a:
-                moving_left = True
+                eagle.moveLeft()  
             if event.key == pygame.K_d:
-                moving_right = False
+                eagle.moveRight()  
             if event.key == pygame.K_s:
-                moving_down = False   
+                eagle.moveDown()     
             
             
         if event.type == pygame.MOUSEBUTTONDOWN:
