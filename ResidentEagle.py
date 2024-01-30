@@ -2,6 +2,7 @@ from typing import Any
 import pygame
 import random
 
+# FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
 screen_width = 1300
 screen_height = 700
@@ -15,7 +16,7 @@ center = (screen_width/2,screen_height/2)
 pygame.mouse.set_visible(False)
 
 
-
+# CLASES
 class Player(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
         super().__init__()
@@ -25,6 +26,11 @@ class Player(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         self.velocity = 100
+        
+        self.count = 0
+        self.momento_del_ataque = 0
+        
+        self.lifes = 5
         
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -50,6 +56,17 @@ class Player(pygame.sprite.Sprite):
             self.update()
         
   
+    def zombieAttack(self):
+        cooldown = 2000     #Cuando un zombie te golpea, tenes 2 segundos sin que nada te haga danio
+        self.count += 1
+        
+        if  pygame.time.get_ticks() - self.momento_del_ataque > cooldown or self.count == 1:
+            self.lifes -= 1
+            print(self.lifes)
+            if self.lifes == 0:
+                self.kill()
+            self.momento_del_ataque = pygame.time.get_ticks()
+            
         
 class Crosshair(pygame.sprite.Sprite):
     def __init__(self):
@@ -82,6 +99,7 @@ class Zombie(pygame.sprite.Sprite):
         self.velocity = 10
         
         self.lifes = 5
+        self.count = 0
         
     def shooted(self):
         self.lifes -= 1
@@ -103,8 +121,17 @@ class Zombie(pygame.sprite.Sprite):
         
         self.rect.center = (self.x,self.y)
         
-        
+        if pygame.sprite.collide_rect(self,eagle):
+            eagle.zombieAttack()
+            
+            
 
+#      EVENTOS 
+ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
+pygame.time.set_timer(ZOMBIEMOVEMENT,200)
+
+
+# INSTANCIAR PERSONAJES
 eagle = Player(screen_width/2,screen_height/2)
 player_group = pygame.sprite.Group()
 player_group.add(eagle)
@@ -115,7 +142,10 @@ cross_group = pygame.sprite.Group()
 cross_group.add(crosshair)
 
 zombie_group = pygame.sprite.Group()
-for i in range(6):
+
+
+# BUCLE PRINCIPAL
+for i in range(5):
     zombie = Zombie('assets/zombie.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
     zombie_group.add(zombie)
     
@@ -147,10 +177,10 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN:
             crosshair.shoot()
             
-    #Movimiento de los zombies
-    if pygame.time.get_ticks() % 1000 < 80:
-        zombie_group.update()            
-         
+        if event.type == ZOMBIEMOVEMENT:
+            zombie_group.update()
+    
+        
     eagle.update()       
     cross_group.update() #SE ACTUALIZA EN CADA FRAME
     pygame.display.flip()        
