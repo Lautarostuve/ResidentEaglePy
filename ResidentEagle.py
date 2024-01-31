@@ -18,7 +18,7 @@ background = pygame.image.load('assets/cuadricula.jpg')
 center = (screen_width/2,screen_height/2)
 
 #TEXT
-text_font = pygame.font.Font('assets/RETROTECH.ttf',40)
+text_font = pygame.font.SysFont('modernno20',30)
 def draw_text(text,font,col,x,y):
     img = font.render(text,True,col)
     screen.blit(img,(x,y))
