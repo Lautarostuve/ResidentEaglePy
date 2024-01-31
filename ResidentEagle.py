@@ -11,9 +11,12 @@ pygame.display.set_caption('Resident Eagle')
 screen = pygame.display.set_mode((screen_width, screen_height))
 clock = pygame.time.Clock()
 running = True
+pygame.mouse.set_visible(False)
+
+#BACKGROUND 
 background = pygame.image.load('assets/cuadricula.jpg')
 center = (screen_width/2,screen_height/2)
-pygame.mouse.set_visible(False)
+
 
 
 # CLASES
@@ -26,7 +29,7 @@ class Player(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         self.velocity = 100
-        self.lucky = 10
+        self.lucky = 2
         
         self.count = 0
         self.momento_del_ataque = 0
@@ -35,6 +38,7 @@ class Player(pygame.sprite.Sprite):
         
     def update(self):
         self.rect.center = (self.x,self.y)
+        
         
     def moveUp(self):
         if self.y > 50: 
@@ -157,14 +161,45 @@ class Corazon(pygame.sprite.Sprite):
         self.rect.center = [pos_x,pos_y]
         self.x = pos_x
         self.y = pos_y
+        
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/corazon.png'))
+        self.sprites.append(pygame.image.load('assets/corazon1.png'))
+        self.sprites.append(pygame.image.load('assets/corazon2.png'))
+        self.sprites.append(pygame.image.load('assets/corazon3.png'))
+        self.sprites.append(pygame.image.load('assets/corazon4.png'))
+        self.sprites.append(pygame.image.load('assets/corazon5.png'))
+        self.sprites.append(pygame.image.load('assets/corazon6.png'))
+        self.sprites.append(pygame.image.load('assets/corazon7.png'))
 
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+        
+        
+    
 
+    def animate(self):
+        pygame.sprite.collide_rect(self,eagle)  
+            
+        
+    
     def update(self):
         if pygame.sprite.collide_rect(self,eagle):
-            eagle.heal()
-            self.kill()
-
-
+            self.animation = 1
+        
+        if self.animation == 1:
+            self.current += 0.1
+                
+            if self.current >= len(self.sprites):
+                eagle.heal()
+                self.animation = 0
+                self.kill()
+            else: 
+                self.image = self.sprites[int(self.current)]       
+            
+            
+    
 
 #      EVENTOS 
 ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
@@ -238,7 +273,8 @@ while running:
             zombies_respawn(2)
             if pygame.time.get_ticks() > 30000:
                 pygame.event.set_blocked(ZOMBIERESPAWN)
-    
+                
+        
         
     eagle.update()       
     cross_group.update()#SE ACTUALIZA EN CADA FRAME
