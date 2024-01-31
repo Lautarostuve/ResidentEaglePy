@@ -171,14 +171,15 @@ class Corazon(pygame.sprite.Sprite):
         self.sprites.append(pygame.image.load('assets/corazon5.png'))
         self.sprites.append(pygame.image.load('assets/corazon6.png'))
         self.sprites.append(pygame.image.load('assets/corazon7.png'))
+        self.sprites.append(pygame.image.load('assets/corazon8.png'))
+        self.sprites.append(pygame.image.load('assets/corazon9.png'))
+        self.sprites.append(pygame.image.load('assets/corazon10.png'))
 
         self.current = 0
         self.animation = 0 
         self.image = self.sprites[self.current]
         
         
-    
-
     def animate(self):
         pygame.sprite.collide_rect(self,eagle)  
             
@@ -189,7 +190,7 @@ class Corazon(pygame.sprite.Sprite):
             self.animation = 1
         
         if self.animation == 1:
-            self.current += 0.1
+            self.current += 0.5
                 
             if self.current >= len(self.sprites):
                 eagle.heal()
