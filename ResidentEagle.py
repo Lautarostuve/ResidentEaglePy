@@ -17,6 +17,11 @@ pygame.mouse.set_visible(False)
 background = pygame.image.load('assets/cuadricula.jpg')
 center = (screen_width/2,screen_height/2)
 
+#TEXT
+text_font = pygame.font.Font('assets/RETROTECH.ttf',40)
+def draw_text(text,font,col,x,y):
+    img = font.render(text,True,col)
+    screen.blit(img,(x,y))
 
 
 # CLASES
@@ -29,7 +34,7 @@ class Player(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         self.velocity = 100
-        self.lucky = 2
+        self.lucky = 10
         
         self.count = 0
         self.momento_del_ataque = 0
@@ -248,6 +253,8 @@ while running:
     player_group.draw(screen) #dibuja el grupo de player.
     cross_group.draw(screen)
     corazon_group.draw(screen)
+    
+    draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
     
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
