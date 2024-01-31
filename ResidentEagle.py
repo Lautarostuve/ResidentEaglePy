@@ -26,6 +26,7 @@ class Player(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         self.velocity = 100
+        self.lucky = 10
         
         self.count = 0
         self.momento_del_ataque = 0
@@ -48,12 +49,15 @@ class Player(pygame.sprite.Sprite):
     def moveLeft(self):
         if self.x > 50:
             self.x -= self.velocity
+            self.image = pygame.image.load('assets/blackLeft.png')
             self.update()
         
     def moveRight(self):
         if self.x < screen_width - 100:
             self.x += self.velocity
+            self.image = pygame.image.load('assets/black.png')
             self.update()
+            
         
   
     def zombieAttack(self):
@@ -67,6 +71,12 @@ class Player(pygame.sprite.Sprite):
                 self.kill()
             self.momento_del_ataque = pygame.time.get_ticks()
             
+            
+    def heal(self):
+        self.lifes += 1
+        print(f'Vidas: {self.lifes}')
+        
+        
         
 class Crosshair(pygame.sprite.Sprite):
     def __init__(self):
@@ -96,7 +106,7 @@ class Zombie(pygame.sprite.Sprite):
         
         self.x = pos_x
         self.y = pos_y
-        self.velocity = 10
+        self.velocity = 5
         
         self.lifes = 5
         self.count = 0
@@ -114,13 +124,15 @@ class Zombie(pygame.sprite.Sprite):
             self.image = pygame.image.load('assets/zombie1.png')
     
             
-        
-            
-    
     def die(self):
         if self.lifes == 0:
+            n = random.randrange(0,eagle.lucky)
+            if n == 1:
+                corazon = Corazon(self.x,self.y) #Cuando muere hay una posibilidad de que aparezca un corazon
+                corazon_group.add(corazon)
             self.kill()
-            
+           
+           
     def update(self):
         if eagle.x > self.x:
             self.x += self.velocity
@@ -137,13 +149,29 @@ class Zombie(pygame.sprite.Sprite):
             eagle.zombieAttack()
             
             
+class Corazon(pygame.sprite.Sprite):
+    def __init__(self,pos_x,pos_y):
+        super().__init__()
+        self.image = pygame.image.load('assets/corazon.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        self.x = pos_x
+        self.y = pos_y
+
+
+    def update(self):
+        if pygame.sprite.collide_rect(self,eagle):
+            eagle.heal()
+            self.kill()
+
+
 
 #      EVENTOS 
 ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
-pygame.time.set_timer(ZOMBIEMOVEMENT,200)
+pygame.time.set_timer(ZOMBIEMOVEMENT,100)
 
 ZOMBIERESPAWN = pygame.USEREVENT + 2 #creo el evento para el movimiento del zombie
-pygame.time.set_timer(ZOMBIERESPAWN,2000)
+pygame.time.set_timer(ZOMBIERESPAWN,1700)
 
 # INSTANCIAR PERSONAJES
 eagle = Player(screen_width/2,screen_height/2)
@@ -157,9 +185,21 @@ cross_group.add(crosshair)
 
 zombie_group = pygame.sprite.Group()
 
+corazon_group = pygame.sprite.Group()
+
+
+
+def respawn(width): #LOS ZOMBIES RESPAWNEAN SOLO EN LOS BORDES DEL MAPA
+    if width != 0 or width != screen_width:
+        height = random.choice([0,screen_height])
+        return height
+    height = random.randrange(0,screen_height)
+    return height
+        
+
 def zombies_respawn(number):
     for i in range(number):
-        zombie = Zombie('assets/zombie5.png',random.randrange(0,screen_width),random.randrange(0,screen_height))
+        zombie = Zombie('assets/zombie5.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
         zombie_group.add(zombie)
     
 # BUCLE PRINCIPAL
@@ -171,6 +211,7 @@ while running:
     zombie_group.draw(screen)# blit posiciona la imagen del background dentro del espacio de screen.
     player_group.draw(screen) #dibuja el grupo de player.
     cross_group.draw(screen)
+    corazon_group.draw(screen)
     
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -200,7 +241,8 @@ while running:
     
         
     eagle.update()       
-    cross_group.update() #SE ACTUALIZA EN CADA FRAME
+    cross_group.update()#SE ACTUALIZA EN CADA FRAME
+    corazon_group.update()
     pygame.display.flip()        
     clock.tick(60)
     
