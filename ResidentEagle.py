@@ -75,7 +75,6 @@ class Player(pygame.sprite.Sprite):
         
         if  pygame.time.get_ticks() - self.momento_del_ataque > cooldown or self.count == 1:
             self.lifes -= 1
-            print(f'Vidas: {self.lifes}')
             if self.lifes == 0:
                 self.kill()
             self.momento_del_ataque = pygame.time.get_ticks()
@@ -83,7 +82,7 @@ class Player(pygame.sprite.Sprite):
             
     def heal(self):
         self.lifes += 1
-        print(f'Vidas: {self.lifes}')
+
         
         
         
@@ -136,12 +135,16 @@ class Shuriken(pygame.sprite.Sprite):
         
         self.rect.center = (self.x,self.y)
         
-        if self.count == 50:
+    
+        if pygame.sprite.spritecollide(self,zombie_group,False):
+            self.kill()
+        #Desaparece cuando llega cerca de la posicion objetivo
+        elif (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
+            self.kill()
+            
+        elif self.count == 50:
             self.kill()
         
-        #Desaparece cuando llega cerca de la posicion objetivo
-        if (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
-            self.kill()
         
         
   
