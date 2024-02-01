@@ -95,7 +95,12 @@ class Crosshair(pygame.sprite.Sprite):
         self.gunshot = pygame.mixer.Sound('assets/gun-gunshot-02.wav')
         
     def shoot(self):
+        #Para que aparezca el shuriken
         self.gunshot.play()
+        shuriken = Shuriken(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
+        shuriken_group.add(shuriken)
+        
+        #Para matar a los zombies
         for zombie in zombie_group:
             if pygame.sprite.collide_rect(crosshair,zombie):
                 zombie.shooted()
@@ -103,7 +108,42 @@ class Crosshair(pygame.sprite.Sprite):
         
     def update(self):
         self.rect.center = pygame.mouse.get_pos()
-  
+ 
+ 
+class Shuriken(pygame.sprite.Sprite):
+    def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
+        super().__init__()
+        self.image = pygame.image.load('assets/shuriken.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 20
+        self.position_to_move_x = pos_to_move_x
+        self.position_to_move_y = pos_to_move_y
+        self.count = 0
+        
+    def update(self):
+        self.count += 1
+        if self.position_to_move_x > self.x:
+            self.x += self.velocity
+        else:
+            self.x -= self.velocity
+            
+        if self.position_to_move_y > self.y:
+            self.y += self.velocity
+        else:
+            self.y -= self.velocity
+        
+        self.rect.center = (self.x,self.y)
+        
+        if self.count == 50:
+            self.kill()
+        
+        #Desaparece cuando llega cerca de la posicion objetivo
+        if (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
+            self.kill()
+        
+        
   
   
 class Zombie(pygame.sprite.Sprite):
@@ -224,6 +264,8 @@ crosshair = Crosshair()
 cross_group = pygame.sprite.Group()
 cross_group.add(crosshair)
 
+shuriken_group = pygame.sprite.Group()
+
 zombie_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
@@ -253,6 +295,7 @@ while running:
     player_group.draw(screen) #dibuja el grupo de player.
     cross_group.draw(screen)
     corazon_group.draw(screen)
+    shuriken_group.draw(screen)
     
     draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
     
@@ -287,6 +330,7 @@ while running:
     eagle.update()       
     cross_group.update()#SE ACTUALIZA EN CADA FRAME
     corazon_group.update()
+    shuriken_group.update()
     pygame.display.flip()        
     clock.tick(60)
     
