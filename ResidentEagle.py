@@ -4,14 +4,16 @@ import random
 
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
-screen_width = 1300
+screen_width = 1400
 screen_height = 700
 pygame.init() #to initiate the game
 pygame.display.set_caption('Resident Eagle')
-screen = pygame.display.set_mode((screen_width, screen_height))
+screen = pygame.display.set_mode((screen_width, screen_height), pygame.RESIZABLE)
 clock = pygame.time.Clock()
 running = True
 pygame.mouse.set_visible(False)
+
+fullscreen = False
 
 #Para scrolear el fondo
 scroll_thresh = 1200
@@ -161,7 +163,7 @@ class Shuriken(pygame.sprite.Sprite):
         elif (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
             self.kill()
             
-        elif self.count == 50:
+        elif self.count == 70:
             self.kill()
         
         
@@ -324,7 +326,13 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        
+            
+        if event.type == pygame.VIDEORESIZE:
+            if not fullscreen:
+                screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
+            screen_height = event.h
+            screen_width = event.w
+                    
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_w:
                 eagle.upPressed = True 
@@ -334,6 +342,13 @@ while running:
                 eagle.rightPressed = True   
             if event.key == pygame.K_s:
                 eagle.downPressed = True
+                
+            if event.key == pygame.K_l:
+                fullscreen = not fullscreen
+                if fullscreen:
+                    screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
+                else:
+                    screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
         
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_w:
