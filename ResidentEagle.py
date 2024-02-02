@@ -13,6 +13,13 @@ clock = pygame.time.Clock()
 running = True
 pygame.mouse.set_visible(False)
 
+#Para scrolear el fondo
+scroll_thresh = 1200
+rows = 10
+cols = 150
+screen_scroll = [0,0]
+bg_scroll = 0
+
 #BACKGROUND 
 background = pygame.image.load('assets/cuadricula.jpg')
 center = (screen_width/2,screen_height/2)
@@ -33,7 +40,7 @@ class Player(pygame.sprite.Sprite):
         
         self.x = pos_x
         self.y = pos_y
-        self.velocity = 100
+        self.velocity = 5
         self.lucky = 10
         
         self.count = 0
@@ -41,31 +48,43 @@ class Player(pygame.sprite.Sprite):
         #Cuidado porque puede estar en inmortal
         self.lifes = 5000000000
         
+        self.downPressed = False
+        self.upPressed = False
+        self.leftPressed = False
+        self.rightPressed = False
+        
+       
     def update(self):
         self.rect.center = (self.x,self.y)
-        
-        
+        if self.downPressed:
+            self.moveDown()
+        if self.upPressed:
+            self.moveUp()
+        if self.rightPressed:
+            self.moveRight()
+        if self.leftPressed:
+            self.moveLeft()
+            
     def moveUp(self):
         if self.y > 50: 
             self.y -= self.velocity
-            self.update()
+            
     
     def moveDown(self):
         if self.y < screen_height - 100:
             self.y += self.velocity
-            self.update()
-        
+            
     def moveLeft(self):
         if self.x > 50:
             self.x -= self.velocity
             self.image = pygame.image.load('assets/blackLeft.png')
-            self.update()
+            
         
     def moveRight(self):
         if self.x < screen_width - 100:
             self.x += self.velocity
             self.image = pygame.image.load('assets/black.png')
-            self.update()
+           
             
         
   
@@ -308,14 +327,23 @@ while running:
         
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_w:
-                eagle.moveUp()  
+                eagle.upPressed = True 
             if event.key == pygame.K_a:
-                eagle.moveLeft()  
+                eagle.leftPressed = True  
             if event.key == pygame.K_d:
-                eagle.moveRight()  
+                eagle.rightPressed = True   
             if event.key == pygame.K_s:
-                eagle.moveDown()     
-            
+                eagle.downPressed = True
+        
+        if event.type == pygame.KEYUP:
+            if event.key == pygame.K_w:
+                eagle.upPressed = False   
+            if event.key == pygame.K_a:
+                eagle.leftPressed = False
+            if event.key == pygame.K_d:
+                eagle.rightPressed = False
+            if event.key == pygame.K_s:
+                eagle.downPressed = False
             
         if event.type == pygame.MOUSEBUTTONDOWN:
             crosshair.shoot()
@@ -335,6 +363,6 @@ while running:
     corazon_group.update()
     shuriken_group.update()
     pygame.display.flip()        
-    clock.tick(60)
+    clock.tick(60) #Va a 60fps
     
                 
