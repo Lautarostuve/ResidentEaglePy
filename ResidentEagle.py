@@ -32,6 +32,9 @@ def draw_text(text,font,col,x,y):
     img = font.render(text,True,col)
     screen.blit(img,(x,y))
 
+#Game variables
+level = 0
+
 
 # CLASES
 class Player(pygame.sprite.Sprite):
@@ -308,76 +311,102 @@ def zombies_respawn(number):
     for i in range(number):
         zombie = Zombie('assets/zombie5.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
         zombie_group.add(zombie)
-    
+        
+        
+
+   
 # BUCLE PRINCIPAL
 while running:
+    #MENU PRINCIPAL
+    if level == 0:
+        screen.fill('black')
+        
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                
+            if event.type == pygame.VIDEORESIZE:
+                if not fullscreen:
+                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
+                screen_height = event.h
+                screen_width = event.w
+                        
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_x:
+                    level = 1
+        
+        
+        
+    
+    if level == 1:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
-  
-    screen.blit(background,(0,0))
-    zombie_group.draw(screen)# blit posiciona la imagen del background dentro del espacio de screen.
-    player_group.draw(screen) #dibuja el grupo de player.
-    cross_group.draw(screen)
-    corazon_group.draw(screen)
-    shuriken_group.draw(screen)
-    
-    draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-    
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+        screen.fill('black')
+        screen.blit(background,(0,0))
+        zombie_group.draw(screen)# blit posiciona la imagen del background dentro del espacio de screen.
+        player_group.draw(screen) #dibuja el grupo de player.
+        cross_group.draw(screen)
+        corazon_group.draw(screen)
+        shuriken_group.draw(screen)
+        
+        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
+        
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                
+            if event.type == pygame.VIDEORESIZE:
+                if not fullscreen:
+                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
+                screen_height = event.h
+                screen_width = event.w
+                        
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_w:
+                    eagle.upPressed = True 
+                if event.key == pygame.K_a:
+                    eagle.leftPressed = True  
+                if event.key == pygame.K_d:
+                    eagle.rightPressed = True   
+                if event.key == pygame.K_s:
+                    eagle.downPressed = True
+                #Para poner fullscreen apreto L    
+                if event.key == pygame.K_l:
+                    fullscreen = not fullscreen
+                    if fullscreen:
+                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
+                    else:
+                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-        if event.type == pygame.VIDEORESIZE:
-            if not fullscreen:
-                screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-            screen_height = event.h
-            screen_width = event.w
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_w:
+                    eagle.upPressed = False   
+                if event.key == pygame.K_a:
+                    eagle.leftPressed = False
+                if event.key == pygame.K_d:
+                    eagle.rightPressed = False
+                if event.key == pygame.K_s:
+                    eagle.downPressed = False
+                
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                crosshair.shoot()
+                
+            if event.type == ZOMBIEMOVEMENT:
+                zombie_group.update()
+                
+            if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES DURANTE LOS PRIMEROS 30 SEGUNDOS
+                zombies_respawn(2)
+                if pygame.time.get_ticks() > 30000:
+                    pygame.event.set_blocked(ZOMBIERESPAWN)
                     
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_w:
-                eagle.upPressed = True 
-            if event.key == pygame.K_a:
-                eagle.leftPressed = True  
-            if event.key == pygame.K_d:
-                eagle.rightPressed = True   
-            if event.key == pygame.K_s:
-                eagle.downPressed = True
-                
-            if event.key == pygame.K_l:
-                fullscreen = not fullscreen
-                if fullscreen:
-                    screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                else:
-                    screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-        
-        if event.type == pygame.KEYUP:
-            if event.key == pygame.K_w:
-                eagle.upPressed = False   
-            if event.key == pygame.K_a:
-                eagle.leftPressed = False
-            if event.key == pygame.K_d:
-                eagle.rightPressed = False
-            if event.key == pygame.K_s:
-                eagle.downPressed = False
             
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            crosshair.shoot()
+        eagle.update()       
+        cross_group.update()#SE ACTUALIZA EN CADA FRAME
+        corazon_group.update()
+        shuriken_group.update()
             
-        if event.type == ZOMBIEMOVEMENT:
-            zombie_group.update()
             
-        if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES DURANTE LOS PRIMEROS 30 SEGUNDOS
-            zombies_respawn(2)
-            if pygame.time.get_ticks() > 30000:
-                pygame.event.set_blocked(ZOMBIERESPAWN)
-                
+        pygame.display.flip()        
+        clock.tick(60) #Va a 60fps
         
-        
-    eagle.update()       
-    cross_group.update()#SE ACTUALIZA EN CADA FRAME
-    corazon_group.update()
-    shuriken_group.update()
-    pygame.display.flip()        
-    clock.tick(60) #Va a 60fps
-    
-                
+                    
