@@ -51,7 +51,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 5000000000
+        self.lifes = 1
         self.kills = 0
         
         self.downPressed = False
@@ -106,7 +106,6 @@ class Player(pygame.sprite.Sprite):
     def heal(self):
         self.lifes += 1
 
-        
         
         
 class Crosshair(pygame.sprite.Sprite):
@@ -282,10 +281,6 @@ ZOMBIERESPAWN = pygame.USEREVENT + 2 #creo el evento para el movimiento del zomb
 pygame.time.set_timer(ZOMBIERESPAWN,1700)
 
 # INSTANCIAR PERSONAJES
-eagle = Player(screen_width/2,screen_height/2)
-player_group = pygame.sprite.Group()
-player_group.add(eagle)
-
 
 crosshair = Crosshair()
 cross_group = pygame.sprite.Group()
@@ -320,6 +315,11 @@ while running:
     #MENU PRINCIPAL
     if level == 0:
         
+        eagle = Player(screen_width/2,screen_height/2)
+        player_group = pygame.sprite.Group()
+        player_group.add(eagle)
+        
+        
         screen.fill('white')
         img_button = pygame.image.load('assets/pressStart.png')
         start_button = Menu.Button(screen_width/2 - 25,screen_height/2,img_button,1)
@@ -350,7 +350,8 @@ while running:
         
     
     if level == 1:
-    
+        
+
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
         zombie_group.draw(screen)
@@ -405,17 +406,27 @@ while running:
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
                 
-            if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES DURANTE LOS PRIMEROS 30 SEGUNDOS
+            if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES HASTA QUE MATE A LOS SUFICIENTES 
                 zombies_respawn(2)
-                if pygame.time.get_ticks() > 30000:
+                if eagle.kills > 8:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills == 4:
+            if eagle.kills == 10:
+                for zombie in zombie_group:
+                    zombie.kill()
                 level = 2
-               
-                    
+            
+            #Para revivir
+            if eagle.lifes == 0:
+                for zombie in zombie_group:
+                    zombie.kill()
+                for corazon in corazon_group:
+                    zombie.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN)
+                level = 0
+                
             
         eagle.update()       
         cross_group.update()#SE ACTUALIZA EN CADA FRAME
