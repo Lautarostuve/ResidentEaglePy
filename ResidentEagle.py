@@ -409,7 +409,9 @@ while running:
                 zombies_respawn(2)
                 if pygame.time.get_ticks() > 30000:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
-                    
+
+            
+            #PARA PASAR AL SIGUIENTE NIVEL
             if eagle.kills == 4:
                 level = 2
                
