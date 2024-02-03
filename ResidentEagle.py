@@ -122,9 +122,9 @@ class Crosshair(pygame.sprite.Sprite):
         shuriken_group.add(shuriken)
         
         #Para matar a los zombies
-        for zombie in zombie_group:
-            if pygame.sprite.collide_rect(crosshair,zombie):
-                zombie.shooted()
+        for enemie in enemies_group:
+            if pygame.sprite.collide_rect(crosshair,enemie):
+                enemie.shooted()
         
         
     def update(self):
@@ -158,7 +158,7 @@ class Shuriken(pygame.sprite.Sprite):
         self.rect.center = (self.x,self.y)
         
     
-        if pygame.sprite.spritecollide(self,zombie_group,False):
+        if pygame.sprite.spritecollide(self,enemies_group,False):
             self.kill()
         #Desaparece cuando llega cerca de la posicion objetivo
         elif (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
@@ -224,6 +224,26 @@ class Zombie(pygame.sprite.Sprite):
             eagle.zombieAttack()
             
             
+            
+class Aguila(Zombie):
+    def __init__(self,picture_path,pos_x,pos_y):
+        super().__init__(picture_path,pos_x,pos_y)
+        self.image = pygame.image.load(picture_path)
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 5
+        
+        self.lifes = 3
+        self.count = 0
+        
+    def shooted(self):
+        self.lifes -= 1
+        self.die()
+        
+            
 class Corazon(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
         super().__init__()
@@ -280,6 +300,9 @@ pygame.time.set_timer(ZOMBIEMOVEMENT,100)
 ZOMBIERESPAWN = pygame.USEREVENT + 2 #creo el evento para el movimiento del zombie
 pygame.time.set_timer(ZOMBIERESPAWN,1700)
 
+AGUILAMOVEMENT = pygame.USEREVENT + 3
+pygame.time.set_timer(AGUILAMOVEMENT,50) 
+
 # INSTANCIAR PERSONAJES
 
 crosshair = Crosshair()
@@ -289,8 +312,12 @@ cross_group.add(crosshair)
 shuriken_group = pygame.sprite.Group()
 
 zombie_group = pygame.sprite.Group()
+aguila_group = pygame.sprite.Group()
+
+enemies_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
+
 
 
 
@@ -306,8 +333,13 @@ def zombies_respawn(number):
     for i in range(number):
         zombie = Zombie('assets/zombie5.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
         zombie_group.add(zombie)
+        enemies_group.add(zombie)
         
-
+def aguilas_respawn(number):
+    for i in range(number):
+        aguila = Aguila('assets/aguila.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
+        enemies_group.add(aguila)
+        aguila_group.add(aguila)
 
    
 # BUCLE PRINCIPAL
@@ -354,7 +386,7 @@ while running:
 
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
-        zombie_group.draw(screen)
+        enemies_group.draw(screen)
         player_group.draw(screen) #dibuja el grupo de player.
         cross_group.draw(screen)
         corazon_group.draw(screen)
@@ -362,6 +394,7 @@ while running:
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
         draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -406,25 +439,29 @@ while running:
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
                 
+            if event.type == AGUILAMOVEMENT:
+                aguila_group.update()
+                
             if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES HASTA QUE MATE A LOS SUFICIENTES 
                 zombies_respawn(2)
-                if eagle.kills > 8:
+                aguilas_respawn(1)
+                if eagle.kills > 40:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills == 10:
-                for zombie in zombie_group:
-                    zombie.kill()
+            if eagle.kills == 40:
+                for enemie in enemies_group:
+                    enemie.kill()
                 level = 2
             
             #Para revivir
             if eagle.lifes == 0:
-                for zombie in zombie_group:
-                    zombie.kill()
+                for enemie in enemies_group:
+                    enemie.kill()
                 for corazon in corazon_group:
-                    zombie.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN)
+                    corazon.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
                 level = 0
                 
             
@@ -437,14 +474,15 @@ while running:
     if level == 2:
             
         screen.fill('black')
-            # blit posiciona la imagen del background dentro del espacio de screen.
+        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
+        
         zombie_group.draw(screen)
         player_group.draw(screen) #dibuja el grupo de player.
         cross_group.draw(screen)
         corazon_group.draw(screen)
         shuriken_group.draw(screen)
             
-        
+        draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -488,6 +526,19 @@ while running:
                 
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
+                
+            if event.type == AGUILAMOVEMENT:
+                aguila_group.update()
+                
+            if event.type == ZOMBIERESPAWN: 
+                #completar con las oleadas
+                if eagle.kills > 80:
+                    pygame.event.set_blocked(ZOMBIERESPAWN)
+                    
+            if eagle.kills == 80:
+                for zombie in zombie_group:
+                    zombie.kill()
+                level = 0
             
             
             
