@@ -444,15 +444,15 @@ while running:
                 
             if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES HASTA QUE MATE A LOS SUFICIENTES 
                 zombies_respawn(2)
-                aguilas_respawn(1)
-                if eagle.kills > 40:
+                if eagle.kills == 40:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills == 40:
+            if eagle.kills > 40:
                 for enemie in enemies_group:
                     enemie.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN)  
                 level = 2
             
             #Para revivir
@@ -476,12 +476,14 @@ while running:
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
         
-        zombie_group.draw(screen)
+        enemies_group.draw(screen)
         player_group.draw(screen) #dibuja el grupo de player.
         cross_group.draw(screen)
         corazon_group.draw(screen)
         shuriken_group.draw(screen)
-            
+        
+        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
         draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
@@ -531,13 +533,13 @@ while running:
                 aguila_group.update()
                 
             if event.type == ZOMBIERESPAWN: 
-                #completar con las oleadas
+                aguilas_respawn(3)
                 if eagle.kills > 80:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
                     
             if eagle.kills == 80:
-                for zombie in zombie_group:
-                    zombie.kill()
+                for enemie in enemies_group:
+                    enemie.kill()
                 level = 0
             
             
