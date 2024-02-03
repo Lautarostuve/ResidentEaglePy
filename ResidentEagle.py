@@ -35,7 +35,7 @@ def draw_text(text,font,col,x,y):
 
 #Game variables
 level = 0
-boss = 0
+bossCounter = 0
 
 
 # CLASES
@@ -128,6 +128,9 @@ class Crosshair(pygame.sprite.Sprite):
             if pygame.sprite.collide_rect(crosshair,enemie):
                 enemie.shooted()
         
+        for fire in fire_group:
+            if pygame.sprite.collide_rect(crosshair,fire):
+                fire.shooted(pygame.time.get_ticks())
         
     def update(self):
         self.rect.center = pygame.mouse.get_pos()
@@ -168,6 +171,71 @@ class Shuriken(pygame.sprite.Sprite):
             
         elif self.count == 70:
             self.kill()
+        
+        
+class FireBall(pygame.sprite.Sprite):
+    def __init__(self,pos_x,pos_y,pos_to_move):
+        super().__init__()
+        self.image = pygame.image.load('assets/fuego.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 20
+        self.position_to_move = pos_to_move
+        
+        self.lifes = 3
+    
+        self.count = 0
+        
+        self.timeOfrespawn = pygame.time.get_ticks()
+        
+    def update(self):
+        self.count += 1
+        
+        if self.position_to_move == 'up':
+            self.y -= self.velocity
+        
+        elif self.position_to_move == 'down':
+            self.y += self.velocity
+            
+        elif self.position_to_move == 'left':
+            self.x -= self.velocity
+            
+        elif self.position_to_move == 'right':
+            self.x += self.velocity
+            
+        elif self.position_to_move == 'ul':
+            self.y -= self.velocity / 2.2
+            self.x -= self.velocity / 2.2
+                        
+        elif self.position_to_move == 'ur':
+            self.y -= self.velocity / 2.2
+            self.x += self.velocity / 2.2
+        
+        elif self.position_to_move == 'dl':
+            self.y += self.velocity / 2.2
+            self.x -= self.velocity / 2.2
+        
+        elif self.position_to_move == 'dr':
+            self.y += self.velocity / 2.2
+            self.x += self.velocity / 2.2
+
+        self.rect.center = (self.x,self.y)
+    
+        if pygame.sprite.spritecollide(self,player_group,False):
+            for player in player_group:
+                player.zombieAttack()
+            self.kill()
+        
+        elif self.count == 2000:
+            self.kill()
+    
+    def shooted(self,ticks):
+        if ticks - self.timeOfrespawn > 200:
+            self.lifes -= 1
+        if self.lifes == 0:
+            self.kill()
+        
         
         
         
@@ -255,7 +323,7 @@ class Boss(Zombie):
         
         self.x = pos_x
         self.y = pos_y
-        self.velocity = 200
+        self.velocity = 5
         
         self.lifes = 100
         self.count = 0
@@ -263,6 +331,29 @@ class Boss(Zombie):
     def shooted(self):
         self.lifes -= 1
         self.die()
+        
+    def shoot(self):
+        fire1 = FireBall(self.x,self.y,'up')
+        fire_group.add(fire1)
+        fire2 = FireBall(self.x,self.y,'left')
+        fire_group.add(fire2)
+        fire3 = FireBall(self.x,self.y,'down')
+        fire_group.add(fire3)
+        fire4 = FireBall(self.x,self.y,'right')
+        fire_group.add(fire4)
+        fire5 = FireBall(self.x,self.y,'ul')
+        fire_group.add(fire5)
+        fire6 = FireBall(self.x,self.y,'ur')
+        fire_group.add(fire6)
+        fire7 = FireBall(self.x,self.y,'dl')
+        fire_group.add(fire7)
+        fire8 = FireBall(self.x,self.y,'dr')
+        fire_group.add(fire8)
+        
+        for fire in fire_group:
+            bullet_group.add(fire)
+    
+        
             
 class Corazon(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
@@ -324,7 +415,13 @@ AGUILAMOVEMENT = pygame.USEREVENT + 3
 pygame.time.set_timer(AGUILAMOVEMENT,50) 
 
 BOSSMOVEMENT = pygame.USEREVENT + 4
-pygame.time.set_timer(BOSSMOVEMENT,2000) 
+pygame.time.set_timer(BOSSMOVEMENT,100) 
+
+FIRESPAWN = pygame.USEREVENT + 5
+pygame.time.set_timer(FIRESPAWN,2000)
+
+FIREBALLMOVEMENT = pygame.USEREVENT + 6
+pygame.time.set_timer(FIREBALLMOVEMENT,50) 
 
 # INSTANCIAR PERSONAJES
 
@@ -333,6 +430,8 @@ cross_group = pygame.sprite.Group()
 cross_group.add(crosshair)
 
 shuriken_group = pygame.sprite.Group()
+fire_group = pygame.sprite.Group()
+bullet_group = pygame.sprite.Group()
 
 zombie_group = pygame.sprite.Group()
 aguila_group = pygame.sprite.Group()
@@ -341,6 +440,7 @@ boss_group = pygame.sprite.Group()
 enemies_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
+
 
 
 
@@ -591,10 +691,10 @@ while running:
     
     if level == 3:
         
-        if boss == 0:
+        if bossCounter == 0:
             boss_respawn()
             
-        boss = 1
+        bossCounter = 1
         
         screen.fill('black')
         screen.blit(background,(0,0))
@@ -604,6 +704,7 @@ while running:
         cross_group.draw(screen)
         corazon_group.draw(screen)
         shuriken_group.draw(screen)
+        fire_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
         draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
@@ -652,10 +753,15 @@ while running:
             if event.type == BOSSMOVEMENT:
                 boss_group.update()
                 
-                
-            if event.type == ZOMBIERESPAWN: 
-                if eagle.kills > 80:
-                    pygame.event.set_blocked(ZOMBIERESPAWN)
+            
+            if event.type == FIRESPAWN:
+                for boss in boss_group:
+                    boss.shoot()
+            
+            
+            if event.type == FIREBALLMOVEMENT:
+                fire_group.update()
+
                     
             if eagle.kills == 12:
                 for enemie in enemies_group:
@@ -668,8 +774,10 @@ while running:
                     enemie.kill()
                 for corazon in corazon_group:
                     corazon.kill()
+                for bullet in bullet_group:
+                    bullet.kill()
                 pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                boss = 0
+                bossCounter = 0
                 level = 0
             
             
@@ -678,6 +786,8 @@ while running:
         cross_group.update()#SE ACTUALIZA EN CADA FRAME
         corazon_group.update()
         shuriken_group.update()
+        
+        
             
             
     pygame.display.flip()        
