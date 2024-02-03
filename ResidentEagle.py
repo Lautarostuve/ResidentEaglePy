@@ -183,6 +183,16 @@ class FireBall(pygame.sprite.Sprite):
         self.velocity = 20
         self.position_to_move = pos_to_move
         
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/fuego.png'))
+        self.sprites.append(pygame.image.load('assets/fuego1.png'))
+        self.sprites.append(pygame.image.load('assets/fuego2.png'))
+        self.sprites.append(pygame.image.load('assets/fuego3.png'))
+        
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+        
         self.lifes = 3
     
         self.count = 0
@@ -229,6 +239,13 @@ class FireBall(pygame.sprite.Sprite):
         
         elif self.count == 2000:
             self.kill()
+            
+        #to change the animation
+        self.current += 0.2   
+        if self.current >= len(self.sprites):
+            self.current = 0
+        else: 
+            self.image = self.sprites[int(self.current)] 
     
     def shooted(self,ticks):
         if ticks - self.timeOfrespawn > 200:
