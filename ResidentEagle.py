@@ -2,6 +2,7 @@ from typing import Any
 import pygame
 import random
 import Menu
+import levels
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
 screen_width = 1400
@@ -34,6 +35,7 @@ def draw_text(text,font,col,x,y):
 
 #Game variables
 level = 0
+boss = 0
 
 
 # CLASES
@@ -243,6 +245,24 @@ class Aguila(Zombie):
         self.lifes -= 1
         self.die()
         
+
+class Boss(Zombie):
+    def __init__(self,picture_path,pos_x,pos_y):
+        super().__init__(picture_path,pos_x,pos_y)
+        self.image = pygame.image.load(picture_path)
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 200
+        
+        self.lifes = 100
+        self.count = 0
+        
+    def shooted(self):
+        self.lifes -= 1
+        self.die()
             
 class Corazon(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
@@ -303,6 +323,9 @@ pygame.time.set_timer(ZOMBIERESPAWN,1700)
 AGUILAMOVEMENT = pygame.USEREVENT + 3
 pygame.time.set_timer(AGUILAMOVEMENT,50) 
 
+BOSSMOVEMENT = pygame.USEREVENT + 4
+pygame.time.set_timer(BOSSMOVEMENT,2000) 
+
 # INSTANCIAR PERSONAJES
 
 crosshair = Crosshair()
@@ -313,10 +336,12 @@ shuriken_group = pygame.sprite.Group()
 
 zombie_group = pygame.sprite.Group()
 aguila_group = pygame.sprite.Group()
+boss_group = pygame.sprite.Group()
 
 enemies_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
+
 
 
 
@@ -340,6 +365,11 @@ def aguilas_respawn(number):
         aguila = Aguila('assets/aguila.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
         enemies_group.add(aguila)
         aguila_group.add(aguila)
+        
+def boss_respawn():
+    boss = Boss('assets/diablojefe1.png',screen_width / 2, screen_height / 2)
+    boss_group.add(boss)
+    enemies_group.add(boss)
 
    
 # BUCLE PRINCIPAL
@@ -449,7 +479,7 @@ while running:
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills > 40:
+            if eagle.kills > 5:
                 for enemie in enemies_group:
                     enemie.kill()
                 pygame.event.set_allowed(ZOMBIERESPAWN)  
@@ -537,9 +567,17 @@ while running:
                 if eagle.kills > 80:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
                     
-            if eagle.kills == 80:
+            if eagle.kills > 10:
                 for enemie in enemies_group:
                     enemie.kill()
+                level = 3
+                
+            if eagle.lifes == 0:
+                for enemie in enemies_group:
+                    enemie.kill()
+                for corazon in corazon_group:
+                    corazon.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
                 level = 0
             
             
@@ -548,7 +586,98 @@ while running:
         cross_group.update()#SE ACTUALIZA EN CADA FRAME
         corazon_group.update()
         shuriken_group.update()
+    
+    
+    
+    if level == 3:
         
+        if boss == 0:
+            boss_respawn()
+            
+        boss = 1
+        
+        screen.fill('black')
+        screen.blit(background,(0,0))
+        
+        enemies_group.draw(screen)
+        player_group.draw(screen) 
+        cross_group.draw(screen)
+        corazon_group.draw(screen)
+        shuriken_group.draw(screen)
+        
+        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
+        
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                
+            if event.type == pygame.VIDEORESIZE:
+                if not fullscreen:
+                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
+                screen_height = event.h
+                screen_width = event.w
+                        
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_w:
+                    eagle.upPressed = True 
+                if event.key == pygame.K_a:
+                    eagle.leftPressed = True  
+                if event.key == pygame.K_d:
+                    eagle.rightPressed = True   
+                if event.key == pygame.K_s:
+                    eagle.downPressed = True
+                #Para poner fullscreen apreto L    
+                if event.key == pygame.K_l:
+                    fullscreen = not fullscreen
+                    if fullscreen:
+                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
+                    else:
+                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+            
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_w:
+                    eagle.upPressed = False   
+                if event.key == pygame.K_a:
+                    eagle.leftPressed = False
+                if event.key == pygame.K_d:
+                    eagle.rightPressed = False
+                if event.key == pygame.K_s:
+                    eagle.downPressed = False
+                
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                crosshair.shoot()
+                
+            if event.type == BOSSMOVEMENT:
+                boss_group.update()
+                
+                
+            if event.type == ZOMBIERESPAWN: 
+                if eagle.kills > 80:
+                    pygame.event.set_blocked(ZOMBIERESPAWN)
+                    
+            if eagle.kills == 12:
+                for enemie in enemies_group:
+                    enemie.kill()
+                level = 0
+                
+                
+            if eagle.lifes == 0:
+                for enemie in enemies_group:
+                    enemie.kill()
+                for corazon in corazon_group:
+                    corazon.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
+                boss = 0
+                level = 0
+            
+            
+            
+        eagle.update()
+        cross_group.update()#SE ACTUALIZA EN CADA FRAME
+        corazon_group.update()
+        shuriken_group.update()
             
             
     pygame.display.flip()        
