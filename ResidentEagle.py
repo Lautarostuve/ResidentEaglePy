@@ -36,6 +36,8 @@ def draw_text(text,font,col,x,y):
 #Game variables
 level = 0
 bossCounter = 0
+enemies_to_kill = 0
+puerta_no_creada = True
 
 
 # CLASES
@@ -53,7 +55,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 1
+        self.lifes = 3
         self.kills = 0
         
         self.downPressed = False
@@ -61,6 +63,7 @@ class Player(pygame.sprite.Sprite):
         self.leftPressed = False
         self.rightPressed = False
         
+        self.last ='r'
        
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -72,6 +75,12 @@ class Player(pygame.sprite.Sprite):
             self.moveRight()
         if self.leftPressed:
             self.moveLeft()
+            
+        if pygame.time.get_ticks() - self.momento_del_ataque < 500:
+            if self.last == 'r':
+                self.image = pygame.image.load('assets/blackHurted.png')
+            elif self.last == 'l':
+                self.image = pygame.image.load('assets/blackHurtedL.png')
             
     def moveUp(self):
         if self.y > 50: 
@@ -86,12 +95,14 @@ class Player(pygame.sprite.Sprite):
         if self.x > 50:
             self.x -= self.velocity
             self.image = pygame.image.load('assets/blackLeft.png')
+            self.last = 'l'
             
         
     def moveRight(self):
         if self.x < screen_width - 100:
             self.x += self.velocity
             self.image = pygame.image.load('assets/black.png')
+            self.last = 'r'
            
   
     def zombieAttack(self):
@@ -419,7 +430,40 @@ class Corazon(pygame.sprite.Sprite):
                 self.image = self.sprites[int(self.current)]       
             
             
+class Puerta(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.image = pygame.image.load('assets/puerta1.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [screen_width / 2,screen_height / 2]
+        self.x = screen_width / 2
+        self.y = screen_height / 2
+        
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/puerta1.png'))
+        self.sprites.append(pygame.image.load('assets/puerta2.png'))
+        self.sprites.append(pygame.image.load('assets/puerta3.png'))
+        self.sprites.append(pygame.image.load('assets/puerta4.png'))
+        self.sprites.append(pygame.image.load('assets/puerta5.png'))
+        self.sprites.append(pygame.image.load('assets/puerta6.png'))
+        self.sprites.append(pygame.image.load('assets/puerta7.png'))
+        self.sprites.append(pygame.image.load('assets/puerta8.png'))
     
+
+        self.current = 0 
+        self.image = self.sprites[self.current]
+        
+    def update(self):
+        if pygame.sprite.collide_rect(self,eagle):
+            global level
+            level = 3
+            self.kill()
+        self.current += 0.15
+                
+        if self.current >= len(self.sprites):
+            self.current = 0
+        else: 
+            self.image = self.sprites[int(self.current)]   
 
 #      EVENTOS 
 ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
@@ -435,10 +479,10 @@ BOSSMOVEMENT = pygame.USEREVENT + 4
 pygame.time.set_timer(BOSSMOVEMENT,100) 
 
 FIRESPAWN = pygame.USEREVENT + 5
-pygame.time.set_timer(FIRESPAWN,2000)
+pygame.time.set_timer(FIRESPAWN,1800)
 
 FIREBALLMOVEMENT = pygame.USEREVENT + 6
-pygame.time.set_timer(FIREBALLMOVEMENT,50) 
+pygame.time.set_timer(FIREBALLMOVEMENT,60) 
 
 # INSTANCIAR PERSONAJES
 
@@ -457,6 +501,8 @@ boss_group = pygame.sprite.Group()
 enemies_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
+
+puerta_group = pygame.sprite.Group()
 
 
 
@@ -529,7 +575,7 @@ while running:
         
     
     if level == 1:
-        
+        enemies_to_kill = 5
 
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
@@ -591,12 +637,12 @@ while running:
                 
             if event.type == ZOMBIERESPAWN: # APARECEN ZOMBIES HASTA QUE MATE A LOS SUFICIENTES 
                 zombies_respawn(2)
-                if eagle.kills == 40:
+                if eagle.kills == enemies_to_kill:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills > 5:
+            if eagle.kills > enemies_to_kill:
                 for enemie in enemies_group:
                     enemie.kill()
                 pygame.event.set_allowed(ZOMBIERESPAWN)  
@@ -619,7 +665,8 @@ while running:
         
         
     if level == 2:
-            
+        enemies_to_kill = 10
+        
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
         
@@ -628,6 +675,7 @@ while running:
         cross_group.draw(screen)
         corazon_group.draw(screen)
         shuriken_group.draw(screen)
+        puerta_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
         draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
@@ -681,19 +729,23 @@ while running:
                 
             if event.type == ZOMBIERESPAWN: 
                 aguilas_respawn(3)
-                if eagle.kills > 80:
+                if eagle.kills > enemies_to_kill:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
                     
-            if eagle.kills > 10:
+            if eagle.kills > enemies_to_kill:
                 for enemie in enemies_group:
                     enemie.kill()
-                level = 3
+                if puerta_no_creada:
+                    puerta = Puerta()
+                    puerta_group.add(puerta)
+                    puerta_no_creada = False
                 
             if eagle.lifes == 0:
                 for enemie in enemies_group:
                     enemie.kill()
                 for corazon in corazon_group:
                     corazon.kill()
+                puerta_no_creada = True
                 pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
                 level = 0
             
@@ -703,6 +755,7 @@ while running:
         cross_group.update()#SE ACTUALIZA EN CADA FRAME
         corazon_group.update()
         shuriken_group.update()
+        puerta_group.update()
     
     
     
@@ -783,7 +836,9 @@ while running:
             if eagle.kills == 12:
                 for enemie in enemies_group:
                     enemie.kill()
+                puerta_no_creada = True
                 level = 0
+                
                 
                 
             if eagle.lifes == 0:
@@ -793,6 +848,7 @@ while running:
                     corazon.kill()
                 for bullet in bullet_group:
                     bullet.kill()
+                puerta_no_creada = True
                 pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
                 bossCounter = 0
                 level = 0

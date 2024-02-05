@@ -1,6 +1,7 @@
 from typing import Any
 import pygame
 import random
+
 class Button():
 	def __init__(self, x, y, image, scale):
 		width = image.get_width()
