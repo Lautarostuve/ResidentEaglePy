@@ -38,6 +38,7 @@ level = 0
 bossCounter = 0
 enemies_to_kill = 0
 puerta_no_creada = True
+tiempo_cambio_nivel = 0
 
 
 # CLASES
@@ -435,7 +436,7 @@ class Puerta(pygame.sprite.Sprite):
         super().__init__()
         self.image = pygame.image.load('assets/puerta1.png')
         self.rect = self.image.get_rect()
-        self.rect.center = [screen_width / 2,screen_height / 2]
+        self.rect.center = [screen_width / 2 - 5,screen_height / 2 - 280]
         self.x = screen_width / 2
         self.y = screen_height / 2
         
@@ -458,6 +459,8 @@ class Puerta(pygame.sprite.Sprite):
             global level
             level = 3
             self.kill()
+            global tiempo_cambio_nivel
+            tiempo_cambio_nivel = pygame.time.get_ticks()
         self.current += 0.15
                 
         if self.current >= len(self.sprites):
@@ -761,10 +764,10 @@ while running:
     
     if level == 3:
         
-        if bossCounter == 0:
+        if bossCounter == 0 and pygame.time.get_ticks() - tiempo_cambio_nivel > 2000:
             boss_respawn()
-            
-        bossCounter = 1
+            bossCounter = 1
+        
         
         screen.fill('black')
         screen.blit(background,(0,0))
