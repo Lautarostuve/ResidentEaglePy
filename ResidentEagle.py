@@ -24,8 +24,14 @@ screen_scroll = [0,0]
 bg_scroll = 0
 
 #BACKGROUND 
-background = pygame.image.load('assets/cuadricula.jpg')
+background1 = pygame.image.load('assets/cuadricula.jpg')
+background = pygame.transform.scale(background1,(screen_width,screen_height))
+
 center = (screen_width/2,screen_height/2)
+
+bossScreamer1 = pygame.image.load('assets/fondoDiablo1.jpg')
+bossScreamer = pygame.transform.scale(bossScreamer1,(screen_width,screen_height))
+boss_sound = pygame.mixer.Sound('assets/boss_sound.mp3')
 
 #TEXT
 text_font = pygame.font.SysFont('modernno20',30)
@@ -39,7 +45,7 @@ bossCounter = 0
 enemies_to_kill = 0
 puerta_no_creada = True
 tiempo_cambio_nivel = 0
-
+boss_sound_counter = 0
 
 # CLASES
 class Player(pygame.sprite.Sprite):
@@ -563,6 +569,8 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
+                background = pygame.transform.scale(background1,(screen_width,screen_height))
+            
                         
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_x:
@@ -601,6 +609,7 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
+                background = pygame.transform.scale(background1,(screen_width,screen_height))
                         
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_w:
@@ -693,6 +702,7 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
+                background = pygame.transform.scale(background1,(screen_width,screen_height))
                         
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_w:
@@ -764,13 +774,19 @@ while running:
     
     if level == 3:
         
-        if bossCounter == 0 and pygame.time.get_ticks() - tiempo_cambio_nivel > 2000:
+        if bossCounter == 0 and pygame.time.get_ticks() - tiempo_cambio_nivel > 4000:
             boss_respawn()
             bossCounter = 1
-        
-        
+             
         screen.fill('black')
         screen.blit(background,(0,0))
+        
+        if pygame.time.get_ticks() - tiempo_cambio_nivel < 4000:
+            if boss_sound_counter == 0:
+                boss_sound.play()
+                boss_sound_counter = 1
+            bossScreamer = pygame.transform.scale(bossScreamer1,(screen_width,screen_height))
+            screen.blit(bossScreamer,(0,0))
         
         enemies_group.draw(screen)
         player_group.draw(screen) 
@@ -792,6 +808,8 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
+                background = pygame.transform.scale(background1,(screen_width,screen_height))
+        
                         
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_w:
