@@ -71,6 +71,8 @@ class Player(pygame.sprite.Sprite):
         self.rightPressed = False
         
         self.last ='r'
+        
+        self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
        
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -118,6 +120,7 @@ class Player(pygame.sprite.Sprite):
         
         if  pygame.time.get_ticks() - self.momento_del_ataque > cooldown or self.count == 1:
             self.lifes -= 1
+            self.hurt_sound.play()
             if self.lifes == 0:
                 self.kill()
             self.momento_del_ataque = pygame.time.get_ticks()
@@ -140,7 +143,7 @@ class Crosshair(pygame.sprite.Sprite):
         super().__init__()
         self.image = pygame.image.load('assets/crosshair.png')
         self.rect = self.image.get_rect()
-        self.gunshot = pygame.mixer.Sound('assets/gun-gunshot-02.wav')
+        self.gunshot = pygame.mixer.Sound('assets/shuriken.mp3')
         
     def shoot(self):
         #Para que aparezca el shuriken
