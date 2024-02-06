@@ -3,6 +3,7 @@ import pygame
 import random
 import Menu
 import levels
+import math  
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
 screen_width = 1400
@@ -62,7 +63,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 1
+        self.lifes = 100
         self.kills = 0
         
         self.downPressed = False
@@ -164,7 +165,7 @@ class Crosshair(pygame.sprite.Sprite):
         self.rect.center = pygame.mouse.get_pos()
  
  
-class Shuriken(pygame.sprite.Sprite):
+class Shuriken1(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
         super().__init__()
         self.image = pygame.image.load('assets/shuriken.png')
@@ -199,8 +200,42 @@ class Shuriken(pygame.sprite.Sprite):
             
         elif self.count == 70:
             self.kill()
+           
+class Shuriken(pygame.sprite.Sprite):
+
+    def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
+        super().__init__()
+        self.image = pygame.image.load('assets/shuriken.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.velocity = 20
+        self.position_to_move_x = pos_to_move_x
+        self.position_to_move_y = pos_to_move_y
+        self.count = 0
+        self.x = pos_x
+        self.y = pos_y
         
+
+        angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
         
+        self.dx = math.cos(angle)*self.velocity
+        self.dy = math.sin(angle)*self.velocity
+
+    
+    def update(self):
+        self.count += 1
+        
+        self.x += int(self.dx)
+        self.y += int(self.dy)
+        
+        self.rect.center = (self.x,self.y)
+        
+    
+        if pygame.sprite.spritecollide(self,enemies_group,False):
+            self.kill()
+        #Desaparece cuando llega cerca de la posicion objetivo  
+        elif self.count == 70:
+            self.kill()
+                  
 class FireBall(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y,pos_to_move):
         super().__init__()
