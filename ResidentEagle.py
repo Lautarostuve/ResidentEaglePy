@@ -316,10 +316,10 @@ class Zombie(pygame.sprite.Sprite):
                 corazon = Corazon(self.x,self.y) #Cuando muere hay una posibilidad de que aparezca un corazon
                 corazon_group.add(corazon)
             if m == 1:
-                agua = Agua(self.x,self.y,'assets/agua.png')
+                agua = Agua(self.x,self.y)
                 corazon_group.add(agua)
             if o == 1:
-                potion = Potion(self.x,self.y,'assets/potion.png')
+                potion = Potion(self.x,self.y)
                 corazon_group.add(potion)
             self.kill()
             eagle.kills += 1
@@ -432,7 +432,8 @@ class Corazon(pygame.sprite.Sprite):
     def animate(self):
         pygame.sprite.collide_rect(self,eagle)  
             
-        
+    def action(self):
+        eagle.heal()
     
     def update(self):
         if pygame.sprite.collide_rect(self,eagle):
@@ -442,33 +443,79 @@ class Corazon(pygame.sprite.Sprite):
             self.current += 0.5
                 
             if self.current >= len(self.sprites):
-                eagle.heal()
+                self.action()
                 self.animation = 0
                 self.kill()
             else: 
                 self.image = self.sprites[int(self.current)]       
             
-class Agua(pygame.sprite.Sprite):
-    def __init__(self,pos_x,pos_y,image):
-        super().__init__()
-        self.image = pygame.image.load(image)
+class Agua(Corazon):
+    def __init__(self,pos_x,pos_y):
+        super().__init__(pos_x,pos_y)
+        self.image = pygame.image.load('assets/agua.png')
         self.rect = self.image.get_rect()
         self.rect.center = [pos_x,pos_y]
         self.x = pos_x
         self.y = pos_y
         
-    def update(self):
-        if pygame.sprite.collide_rect(self,eagle):
-            eagle.speed()
-            self.kill()
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/agua.png'))
+        self.sprites.append(pygame.image.load('assets/agua1.png'))
+        self.sprites.append(pygame.image.load('assets/agua2.png'))
+        self.sprites.append(pygame.image.load('assets/agua3.png'))
+        self.sprites.append(pygame.image.load('assets/agua4.png'))
+        self.sprites.append(pygame.image.load('assets/agua5.png'))
+        self.sprites.append(pygame.image.load('assets/agua6.png'))
+        self.sprites.append(pygame.image.load('assets/agua7.png'))
+        self.sprites.append(pygame.image.load('assets/agua8.png'))
+        self.sprites.append(pygame.image.load('assets/agua9.png'))
+        self.sprites.append(pygame.image.load('assets/agua10.png'))
+        
+        
+
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+        
+    def action(self):
+        eagle.speed()
+
+            
 
 class Potion(Agua):
-      def update(self):
-          if pygame.sprite.collide_rect(self,eagle):
-              eagle.get_lucky()
-              self.kill()
+    def __init__(self,pos_x,pos_y):
+        super().__init__(pos_x,pos_y)
+        self.image = pygame.image.load('assets/potion.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        self.x = pos_x
+        self.y = pos_y
+        
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/potion.png'))
+        self.sprites.append(pygame.image.load('assets/potion1.png'))
+        self.sprites.append(pygame.image.load('assets/potion2.png'))
+        self.sprites.append(pygame.image.load('assets/potion3.png'))
+        self.sprites.append(pygame.image.load('assets/potion4.png'))
+        self.sprites.append(pygame.image.load('assets/potion5.png'))
+        self.sprites.append(pygame.image.load('assets/potion6.png'))
+        self.sprites.append(pygame.image.load('assets/potion7.png'))
+        self.sprites.append(pygame.image.load('assets/potion8.png'))
+        self.sprites.append(pygame.image.load('assets/potion9.png'))
+        self.sprites.append(pygame.image.load('assets/potion10.png'))
+
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+    
+    def action(self):
+        eagle.get_lucky()
+
             
 class Puerta(pygame.sprite.Sprite):
+    
+
+
     def __init__(self):
         super().__init__()
         self.image = pygame.image.load('assets/puerta1.png')
