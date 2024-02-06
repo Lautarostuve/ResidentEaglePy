@@ -410,7 +410,8 @@ class Corazon(pygame.sprite.Sprite):
         self.rect.center = [pos_x,pos_y]
         self.x = pos_x
         self.y = pos_y
-        
+        self.sound = pygame.mixer.Sound('assets/corazon.mp3')
+    
         self.sprites = []
         self.sprites.append(pygame.image.load('assets/corazon.png'))
         self.sprites.append(pygame.image.load('assets/corazon1.png'))
@@ -433,6 +434,7 @@ class Corazon(pygame.sprite.Sprite):
         pygame.sprite.collide_rect(self,eagle)  
             
     def action(self):
+        self.sound.play()
         eagle.heal()
     
     def update(self):
@@ -457,6 +459,7 @@ class Agua(Corazon):
         self.rect.center = [pos_x,pos_y]
         self.x = pos_x
         self.y = pos_y
+        self.sound = pygame.mixer.Sound('assets/agua.mp3')
         
         self.sprites = []
         self.sprites.append(pygame.image.load('assets/agua.png'))
@@ -478,6 +481,7 @@ class Agua(Corazon):
         self.image = self.sprites[self.current]
         
     def action(self):
+        self.sound.play()
         eagle.speed()
 
             
@@ -490,6 +494,7 @@ class Potion(Agua):
         self.rect.center = [pos_x,pos_y]
         self.x = pos_x
         self.y = pos_y
+        self.sound = pygame.mixer.Sound('assets/potion.mp3')
         
         self.sprites = []
         self.sprites.append(pygame.image.load('assets/potion.png'))
@@ -509,6 +514,7 @@ class Potion(Agua):
         self.image = self.sprites[self.current]
     
     def action(self):
+        self.sound.play()
         eagle.get_lucky()
 
             
@@ -1142,7 +1148,7 @@ while running:
                 for enemie in enemies_group:
                     enemie.kill()
                 puerta_no_creada = True
-                level = 0
+                level = 5
                 
                 
                 
