@@ -3,7 +3,7 @@ import pygame
 import random
 import Menu
 import levels
-import math  
+import math
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
 screen_width = 1400
@@ -25,8 +25,12 @@ screen_scroll = [0,0]
 bg_scroll = 0
 
 #BACKGROUND 
+background_prueba1 = pygame.image.load('assets/cuadricula.jpg')
+background_prueba = pygame.transform.scale(background_prueba1,(screen_width,screen_height))
+
 background1 = pygame.image.load('assets/cuadricula.jpg')
 background = pygame.transform.scale(background1,(screen_width,screen_height))
+
 
 center = (screen_width/2,screen_height/2)
 
@@ -78,6 +82,8 @@ class Player(pygame.sprite.Sprite):
         self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
         
         self.gun = 'Shuriken'
+        
+        self.bossKills = 0
        
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -186,6 +192,7 @@ class Shuriken(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         
+        self.distance = 70
         self.sound = pygame.mixer.Sound('assets/shuriken.mp3')
         
 
@@ -207,7 +214,7 @@ class Shuriken(pygame.sprite.Sprite):
         if pygame.sprite.spritecollide(self,enemies_group,False):
             self.kill()
         #Desaparece cuando llega cerca de la posicion objetivo  
-        elif self.count == 70:
+        elif self.count == self.distance:
             self.kill()
         
             
@@ -227,12 +234,13 @@ class Gun(Shuriken):
         super().__init__(pos_x,pos_y,pos_to_move_x,pos_to_move_y)
         self.image = pygame.image.load('assets/bala.png')
         self.rect = self.image.get_rect(center = (pos_x,pos_y))
-        self.velocity = 10
+        self.velocity = 15
         self.position_to_move_x = pos_to_move_x
         self.position_to_move_y = pos_to_move_y
         self.count = 0
         self.x = pos_x
         self.y = pos_y
+        self.distance = 45
         
         self.sound = pygame.mixer.Sound('assets/gunshot.wav')
 
@@ -430,6 +438,8 @@ class Boss(Zombie):
     def shooted(self):
         self.lifes -= 1
         self.die()
+        if self.lifes == 0:
+            eagle.bossKills +=1
         
     def shoot(self):
         fire1 = FireBall(self.x,self.y,'up')
@@ -452,8 +462,34 @@ class Boss(Zombie):
         for fire in fire_group:
             bullet_group.add(fire)
     
+class Prisionero(Zombie):        
+    def __init__(self,picture_path,pos_x,pos_y):
+        super().__init__(picture_path,pos_x,pos_y)
+        self.image = pygame.image.load(picture_path)
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
         
-            
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 5
+        
+        self.lifes = 3
+        self.count = 0
+        
+    def shooted(self):
+        self.lifes -= 1
+        self.die()
+        if self.lifes == 2:
+            self.image = pygame.image.load('assets/prisionero2.png')
+            self.faster(2)
+        elif self.lifes == 1:
+            self.image = pygame.image.load('assets/prisionero3.png')
+            self.faster(4)
+        
+    def faster(self,speed):
+        self.velocity += speed
+        
+                    
 class Corazon(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
         super().__init__()
@@ -702,15 +738,13 @@ bullet_group = pygame.sprite.Group()
 zombie_group = pygame.sprite.Group()
 aguila_group = pygame.sprite.Group()
 boss_group = pygame.sprite.Group()
+prisionero_group = pygame.sprite.Group()
 
 enemies_group = pygame.sprite.Group()
 
 corazon_group = pygame.sprite.Group()
 
 puerta_group = pygame.sprite.Group()
-
-
-
 
 
 
@@ -739,12 +773,21 @@ def boss_respawn(pos_x,pos_y):
     boss_group.add(boss)
     enemies_group.add(boss)
 
+def prisionero_respawn(number):
+    for i in range(number):
+        prisionero = Prisionero('assets/prisionero.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
+        enemies_group.add(prisionero)
+        prisionero_group.add(prisionero)
+
+    
 eagle = Player(screen_width/2,screen_height/2)
 player_group = pygame.sprite.Group()
 player_group.add(eagle)
         
 inventory = Inventory()
 cross_group.add(inventory)
+
+
 # BUCLE PRINCIPAL
 while running: 
     #MENU PRINCIPAL
@@ -780,7 +823,7 @@ while running:
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-    if level == 1:
+    elif level == 1:
         enemies_to_kill = 40
 
         screen.fill('black')
@@ -879,7 +922,7 @@ while running:
         corazon_group.update()
         shuriken_group.update()
         
-    if level == 2:
+    elif level == 2:
         enemies_to_kill = 80
 
         screen.fill('black')
@@ -982,7 +1025,7 @@ while running:
         corazon_group.update()
         shuriken_group.update()
         
-    if level == 3:
+    elif level == 3:
         enemies_to_kill = 120
 
         screen.fill('black')
@@ -1086,7 +1129,7 @@ while running:
         corazon_group.update()
         shuriken_group.update()     
         
-    if level == 4:
+    elif level == 4:
         enemies_to_kill = 150
         
         screen.fill('black')
@@ -1195,7 +1238,7 @@ while running:
     
     
     #BOSS
-    if level == 5:
+    elif level == 5:
         enemies_to_kill = 154
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel > 4000 and (bossCounter == 0 or bossCounter == 1):
@@ -1280,7 +1323,13 @@ while running:
             if event.type == BOSSMOVEMENT:
                 boss_group.update()
                 
-            
+            if event.type == ZOMBIEMOVEMENT:
+                prisionero_group.update()
+                
+            if event.type == ZOMBIERESPAWN: 
+                if pygame.time.get_ticks() - tiempo_cambio_nivel > 10000:
+                    prisionero_respawn(1)
+                    
             if event.type == FIRESPAWN:
                 for boss in boss_group:
                     boss.shoot()
@@ -1289,12 +1338,12 @@ while running:
             if event.type == FIREBALLMOVEMENT:
                 fire_group.update()
 
-                    
-            if eagle.kills == enemies_to_kill:
+            
+            if eagle.bossKills == 2:
                 for enemie in enemies_group:
                     enemie.kill()
                 puerta_no_creada = True
-                level = 5
+                level = 1
                 
                 
                 
@@ -1317,9 +1366,8 @@ while running:
         corazon_group.update()
         shuriken_group.update()
         
-        
-            
-            
+      
+    
     pygame.display.flip()        
     clock.tick(60) #Va a 60fps
         
