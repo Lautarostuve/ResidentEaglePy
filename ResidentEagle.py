@@ -156,12 +156,7 @@ class Crosshair(pygame.sprite.Sprite):
             shuriken = Shuriken(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
             shuriken_group.add(shuriken)
             shuriken.sound.play()
-            for enemie in enemies_group:
-                if pygame.sprite.collide_rect(crosshair,enemie):
-                    enemie.shooted()
-            for fire in fire_group:
-                if pygame.sprite.collide_rect(crosshair,fire):
-                    fire.shooted(pygame.time.get_ticks())
+            
         
         if eagle.gun == 'Gun':
             gun = Gun(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
@@ -170,13 +165,7 @@ class Crosshair(pygame.sprite.Sprite):
             gun = Gun(eagle.x + 30,eagle.y +30,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
             shuriken_group.add(gun)
             
-            for enemie in enemies_group:
-                if pygame.sprite.collide_rect(crosshair,enemie):
-                    enemie.shooted()
-                    enemie.shooted()
-            for fire in fire_group:
-                if pygame.sprite.collide_rect(crosshair,fire):
-                    fire.shooted(pygame.time.get_ticks())
+            
             
 
         
@@ -213,12 +202,23 @@ class Shuriken(pygame.sprite.Sprite):
         
         self.rect.center = (self.x,self.y)
         
-    
+        self.attack()
+        
         if pygame.sprite.spritecollide(self,enemies_group,False):
             self.kill()
         #Desaparece cuando llega cerca de la posicion objetivo  
         elif self.count == 70:
             self.kill()
+        
+            
+    def attack(self):
+        for enemie in enemies_group:
+            if pygame.sprite.collide_rect(self,enemie):
+                enemie.shooted()
+    
+        for fire in fire_group:
+            if pygame.sprite.collide_rect(self,fire):
+                    fire.shooted(pygame.time.get_ticks())
 
 
 class Gun(Shuriken):
@@ -240,6 +240,8 @@ class Gun(Shuriken):
         print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
+        
+        
 
               
 
