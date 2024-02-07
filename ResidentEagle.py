@@ -74,6 +74,8 @@ class Player(pygame.sprite.Sprite):
         self.last ='r'
         
         self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
+        
+        self.gun = 'Shuriken'
        
     def update(self):
         self.rect.center = (self.x,self.y)
@@ -134,7 +136,7 @@ class Player(pygame.sprite.Sprite):
         self.velocity += 1
     
     def get_lucky(self):
-        if self.lucky > 2:
+        if self.lucky > 5:
             self.lucky -= 5
 
         
@@ -144,63 +146,42 @@ class Crosshair(pygame.sprite.Sprite):
         super().__init__()
         self.image = pygame.image.load('assets/crosshair.png')
         self.rect = self.image.get_rect()
-        self.gunshot = pygame.mixer.Sound('assets/shuriken.mp3')
+        
         
     def shoot(self):
         #Para que aparezca el shuriken
-        self.gunshot.play()
-        shuriken = Shuriken(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
-        shuriken_group.add(shuriken)
+        if eagle.gun == 'Shuriken':
+            shuriken = Shuriken(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
+            shuriken_group.add(shuriken)
+            shuriken.sound.play()
+            for enemie in enemies_group:
+                if pygame.sprite.collide_rect(crosshair,enemie):
+                    enemie.shooted()
+            for fire in fire_group:
+                if pygame.sprite.collide_rect(crosshair,fire):
+                    fire.shooted(pygame.time.get_ticks())
         
-        #Para matar a los zombies
-        for enemie in enemies_group:
-            if pygame.sprite.collide_rect(crosshair,enemie):
-                enemie.shooted()
-        
-        for fire in fire_group:
-            if pygame.sprite.collide_rect(crosshair,fire):
-                fire.shooted(pygame.time.get_ticks())
+        if eagle.gun == 'Gun':
+            gun = Gun(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
+            shuriken_group.add(gun)
+            gun.sound.play()
+            gun = Gun(eagle.x + 30,eagle.y +30,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
+            shuriken_group.add(gun)
+            
+            for enemie in enemies_group:
+                if pygame.sprite.collide_rect(crosshair,enemie):
+                    enemie.shooted()
+                    enemie.shooted()
+            for fire in fire_group:
+                if pygame.sprite.collide_rect(crosshair,fire):
+                    fire.shooted(pygame.time.get_ticks())
+            
+
         
     def update(self):
         self.rect.center = pygame.mouse.get_pos()
  
- 
-class Shuriken1(pygame.sprite.Sprite):
-    def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
-        super().__init__()
-        self.image = pygame.image.load('assets/shuriken.png')
-        self.rect = self.image.get_rect(center = (pos_x,pos_y))
-        self.x = pos_x
-        self.y = pos_y
-        self.velocity = 20
-        self.position_to_move_x = pos_to_move_x
-        self.position_to_move_y = pos_to_move_y
-        self.count = 0
-        
-    def update(self):
-        self.count += 1
-        if self.position_to_move_x > self.x:
-            self.x += self.velocity
-        else:
-            self.x -= self.velocity
             
-        if self.position_to_move_y > self.y:
-            self.y += self.velocity
-        else:
-            self.y -= self.velocity
-        
-        self.rect.center = (self.x,self.y)
-        
-    
-        if pygame.sprite.spritecollide(self,enemies_group,False):
-            self.kill()
-        #Desaparece cuando llega cerca de la posicion objetivo
-        elif (self.x in range(self.position_to_move_x, self.position_to_move_x - 70) or self.x in range(self.position_to_move_x, self.position_to_move_x + 70)) and (self.y in range(self.position_to_move_y, self.position_to_move_y - 70) or self.y in range(self.position_to_move_y, self.position_to_move_y + 70)):
-            self.kill()
-            
-        elif self.count == 70:
-            self.kill()
-           
 class Shuriken(pygame.sprite.Sprite):
 
     def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
@@ -214,9 +195,11 @@ class Shuriken(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         
+        self.sound = pygame.mixer.Sound('assets/shuriken.mp3')
+        
 
         angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
-        
+        print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
 
@@ -235,7 +218,30 @@ class Shuriken(pygame.sprite.Sprite):
         #Desaparece cuando llega cerca de la posicion objetivo  
         elif self.count == 70:
             self.kill()
-                  
+
+
+class Gun(Shuriken):
+
+    def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
+        super().__init__(pos_x,pos_y,pos_to_move_x,pos_to_move_y)
+        self.image = pygame.image.load('assets/bala.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.velocity = 20
+        self.position_to_move_x = pos_to_move_x
+        self.position_to_move_y = pos_to_move_y
+        self.count = 0
+        self.x = pos_x
+        self.y = pos_y
+        
+        self.sound = pygame.mixer.Sound('assets/gunshot.wav')
+
+        angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
+        print(angle)
+        self.dx = math.cos(angle)*self.velocity
+        self.dy = math.sin(angle)*self.velocity
+
+              
+
 class FireBall(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y,pos_to_move):
         super().__init__()
@@ -347,9 +353,11 @@ class Zombie(pygame.sprite.Sprite):
             
     def die(self):
         if self.lifes == 0:
-            n = random.randrange(0,eagle.lucky)
-            m = random.randrange(0,eagle.lucky)
-            o = random.randrange(0,eagle.lucky)
+            luck = eagle.lucky
+            n = random.randrange(0,luck)
+            m = random.randrange(0,luck)
+            o = random.randrange(0,luck)
+            p = random.randrange(0,luck * 2)
             if n == 1:
                 corazon = Corazon(self.x,self.y) #Cuando muere hay una posibilidad de que aparezca un corazon
                 corazon_group.add(corazon)
@@ -359,6 +367,9 @@ class Zombie(pygame.sprite.Sprite):
             if o == 1:
                 potion = Potion(self.x,self.y)
                 corazon_group.add(potion)
+            if p == 1:
+                gunshot = Gunshot_in_floor(self.x,self.y)
+                corazon_group.add(gunshot)
             self.kill()
             eagle.kills += 1
            
@@ -522,8 +533,6 @@ class Agua(Corazon):
         self.sound.play()
         eagle.speed()
 
-            
-
 class Potion(Agua):
     def __init__(self,pos_x,pos_y):
         super().__init__(pos_x,pos_y)
@@ -555,11 +564,31 @@ class Potion(Agua):
         self.sound.play()
         eagle.get_lucky()
 
-            
-class Puerta(pygame.sprite.Sprite):
+class Gunshot_in_floor(Agua):
+    def __init__(self,pos_x,pos_y):
+        super().__init__(pos_x,pos_y)
+        self.image = pygame.image.load('assets/corazon.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        self.x = pos_x
+        self.y = pos_y
+        self.sound = pygame.mixer.Sound('assets/gunshot_reload.mp3')
+    
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/gunshot.png'))
+        
+
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+        
+    def action(self):
+        self.sound.play()
+        eagle.gun = 'Gun'
+    
     
 
-
+class Puerta(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
         self.image = pygame.image.load('assets/puerta1.png')
@@ -595,6 +624,11 @@ class Puerta(pygame.sprite.Sprite):
             self.current = 0
         else: 
             self.image = self.sprites[int(self.current)]   
+
+
+
+    
+    
 
 #      EVENTOS 
 ZOMBIEMOVEMENT = pygame.USEREVENT + 1 #creo el evento para el movimiento del zombie
@@ -705,9 +739,6 @@ while running:
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-        
-        
-    
     if level == 1:
         enemies_to_kill = 40
 
@@ -1095,7 +1126,7 @@ while running:
     
     #BOSS
     if level == 5:
-        enemies_to_kill = 152
+        enemies_to_kill = 154
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel > 4000 and (bossCounter == 0 or bossCounter == 1):
             if bossCounter == 0:
