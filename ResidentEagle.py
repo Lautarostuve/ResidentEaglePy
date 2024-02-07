@@ -58,7 +58,7 @@ class Player(pygame.sprite.Sprite):
         self.x = pos_x
         self.y = pos_y
         self.velocity = 5
-        self.lucky = 50
+        self.lucky = 70
         
         self.count = 0
         self.momento_del_ataque = 0
@@ -227,7 +227,7 @@ class Gun(Shuriken):
         super().__init__(pos_x,pos_y,pos_to_move_x,pos_to_move_y)
         self.image = pygame.image.load('assets/bala.png')
         self.rect = self.image.get_rect(center = (pos_x,pos_y))
-        self.velocity = 20
+        self.velocity = 10
         self.position_to_move_x = pos_to_move_x
         self.position_to_move_y = pos_to_move_y
         self.count = 0
@@ -355,7 +355,7 @@ class Zombie(pygame.sprite.Sprite):
     
             
     def die(self):
-        if self.lifes == 0:
+        if self.lifes <= 0:
             luck = eagle.lucky
             n = random.randrange(0,luck)
             m = random.randrange(0,luck)
@@ -792,7 +792,7 @@ while running:
         shuriken_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
         draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
@@ -891,7 +891,7 @@ while running:
         shuriken_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
             draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
@@ -994,7 +994,7 @@ while running:
         shuriken_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
 
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
             draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
@@ -1100,7 +1100,7 @@ while running:
         puerta_group.draw(screen)
         
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 100, 30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
             draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
