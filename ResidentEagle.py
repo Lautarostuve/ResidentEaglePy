@@ -71,6 +71,8 @@ class Player(pygame.sprite.Sprite):
         self.leftPressed = False
         self.rightPressed = False
         
+        self.unlock_gunshot = False
+        
         self.last ='r'
         
         self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
@@ -199,7 +201,6 @@ class Shuriken(pygame.sprite.Sprite):
         
 
         angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
-        print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
 
@@ -585,6 +586,8 @@ class Gunshot_in_floor(Agua):
     def action(self):
         self.sound.play()
         eagle.gun = 'Gun'
+        eagle.unlock_gunshot = True
+        inventory.current = 1
     
     
 
@@ -626,7 +629,42 @@ class Puerta(pygame.sprite.Sprite):
             self.image = self.sprites[int(self.current)]   
 
 
+class Inventory(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.image =pygame.image.load('assets/inventory1.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [200 , screen_height - 100]
+        
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/inventory1.png'))
+        self.sprites.append(pygame.image.load('assets/inventory3.png'))
+        self.sprites.append(pygame.image.load('assets/inventory4.png'))
+    
 
+        self.current = 0 
+        self.image = self.sprites[self.current]
+        
+    def update(self):
+        self.rect.left = 30
+        self.rect.bottom = screen_height - 30
+                
+        self.image = self.sprites[int(self.current)]
+            
+    def update1(self):
+        if eagle.unlock_gunshot:
+            self.current = 2
+            eagle.gun = 'Shuriken'
+        else:
+            self.current = 0  
+    
+    def update2(self):
+        if eagle.unlock_gunshot:
+            self.current = 1
+            eagle.gun = 'Gun'
+        else:
+            self.current = 0
+    
     
     
 
@@ -699,16 +737,17 @@ def boss_respawn(pos_x,pos_y):
     boss_group.add(boss)
     enemies_group.add(boss)
 
-   
+eagle = Player(screen_width/2,screen_height/2)
+player_group = pygame.sprite.Group()
+player_group.add(eagle)
+        
+inventory = Inventory()
+cross_group.add(inventory)
 # BUCLE PRINCIPAL
 while running: 
     #MENU PRINCIPAL
 
     if level == 0:
-        
-        eagle = Player(screen_width/2,screen_height/2)
-        player_group = pygame.sprite.Group()
-        player_group.add(eagle)
         
         
         screen.fill('white')
@@ -781,6 +820,14 @@ while running:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                
+                if event.key == pygame.K_1:
+                    inventory.update1()
+                    
+                if event.key == pygame.K_2:
+                    inventory.update2()
+                    
+        
             
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_w:
@@ -876,6 +923,13 @@ while running:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                        
+                if event.key == pygame.K_1:
+                    inventory.update1()
+                    
+                if event.key == pygame.K_2:
+                    inventory.update2()
+                    
             
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_w:
@@ -972,6 +1026,13 @@ while running:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                        
+                if event.key == pygame.K_1:
+                    inventory.update1()
+                    
+                if event.key == pygame.K_2:
+                    inventory.update2()
+                    
             
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_w:
@@ -1071,6 +1132,13 @@ while running:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                        
+                if event.key == pygame.K_1:
+                    inventory.update1()
+                    
+                if event.key == pygame.K_2:
+                    inventory.update2()
+                    
             
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_w:
@@ -1186,6 +1254,13 @@ while running:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                        
+                if event.key == pygame.K_1:
+                    inventory.update1()
+                    
+                if event.key == pygame.K_2:
+                    inventory.update2()
+                    
             
             if event.type == pygame.KEYUP:
                 if event.key == pygame.K_w:
