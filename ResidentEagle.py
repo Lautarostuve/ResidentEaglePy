@@ -28,8 +28,11 @@ bg_scroll = 0
 background_prueba1 = pygame.image.load('assets/cuadricula.jpg')
 background_prueba = pygame.transform.scale(background_prueba1,(screen_width,screen_height))
 
-background1 = pygame.image.load('assets/whiteBackground.jpg')
+background1 = pygame.image.load('assets/marmol_background.jpg')
 background = pygame.transform.scale(background1,(screen_width,screen_height))
+
+background2 = pygame.image.load('assets/marmol_background_boss.jpg')
+boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
 
 
 center = (screen_width/2,screen_height/2)
@@ -1243,6 +1246,7 @@ while running:
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel > 4000 and (bossCounter == 0 or bossCounter == 1):
             if bossCounter == 0:
+                pygame.event.set_allowed(ZOMBIERESPAWN)
                 boss_respawn(0,0)
                 bossCounter += 1
             elif bossCounter == 1:
@@ -1250,7 +1254,7 @@ while running:
                 bossCounter += 1
              
         screen.fill('black')
-        screen.blit(background,(0,0))
+        screen.blit(boss_background,(0,0))
         
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 4000:
@@ -1343,7 +1347,7 @@ while running:
                 for enemie in enemies_group:
                     enemie.kill()
                 puerta_no_creada = True
-                level = 1
+                level = 0
                 
                 
                 
