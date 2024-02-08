@@ -175,8 +175,6 @@ class Crosshair(pygame.sprite.Sprite):
             shuriken_group.add(gun)
             
             
-            
-
         
     def update(self):
         self.rect.center = pygame.mouse.get_pos()
@@ -337,6 +335,49 @@ class FireBall(pygame.sprite.Sprite):
             self.kill()
         
         
+class InteligentBullet(pygame.sprite.Sprite):
+    def __init__(self,pos_x,pos_y):
+        super().__init__()
+        self.image = pygame.image.load('assets/fuego.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 5
+    
+        self.current = 0
+        self.animation = 0 
+
+        self.lifes = 2
+    
+        self.count = 0
+        
+        self.timeOfrespawn = pygame.time.get_ticks()
+        
+        angle = math.atan2(eagle.y - pos_y, eagle.x - pos_x)
+        self.dx = math.cos(angle)*self.velocity
+        self.dy = math.sin(angle)*self.velocity
+        
+    def update(self):
+        self.count += 1
+        
+        self.x += int(self.dx)
+        self.y += int(self.dy)
+        
+        self.rect.center = (self.x,self.y)
+        
+        self.attack()
+        
+        if pygame.sprite.spritecollide(self,player_group,False):
+            self.kill()
+        #Desaparece cuando llega cerca de la posicion objetivo  
+        elif self.count == self.distance:
+            self.kill()
+            
+    def attack(self):
+        if pygame.sprite.collide_rect(self,eagle):
+            eagle.zombieAttack()
+        
+            
 # ENEMIES     
 class Zombie(pygame.sprite.Sprite):
     def __init__(self,picture_path,pos_x,pos_y):
@@ -492,7 +533,34 @@ class Prisionero(Zombie):
     def faster(self,speed):
         self.velocity += speed
         
-                    
+        
+class Dragon(Zombie):
+    def __init__(self,picture_path,pos_x,pos_y):
+        super().__init__(picture_path,pos_x,pos_y)
+        self.image = pygame.image.load(picture_path)
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        
+        self.x = pos_x
+        self.y = pos_y
+        self.velocity = 3
+        
+        self.lifes = 10
+        self.count = 0
+        
+        
+    def shooted(self):
+        self.lifes -= 1
+        self.die()
+        if self.lifes == 0:
+            eagle.bossKills +=1
+        
+    def shoot(self):
+        fire = InteligentBullet(self.x,self.y)
+        
+        for fire in fire_group:
+            bullet_group.add(fire)           
+        
 class Corazon(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y):
         super().__init__()
@@ -742,6 +810,7 @@ zombie_group = pygame.sprite.Group()
 aguila_group = pygame.sprite.Group()
 boss_group = pygame.sprite.Group()
 prisionero_group = pygame.sprite.Group()
+dragon_group = pygame.sprite.Group()
 
 enemies_group = pygame.sprite.Group()
 
@@ -782,6 +851,11 @@ def prisionero_respawn(number):
         enemies_group.add(prisionero)
         prisionero_group.add(prisionero)
 
+def dragon_respawn(number):
+    for i in range(number):
+        dragon = Dragon('assets/dragon.png',random.randrange(0,screen_width),respawn(random.randrange(0,screen_width)))
+        enemies_group.add(dragon)
+        dragon_group.add(dragon)
     
 eagle = Player(screen_width/2,screen_height/2)
 player_group = pygame.sprite.Group()
@@ -1246,6 +1320,7 @@ while running:
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel > 4000 and (bossCounter == 0 or bossCounter == 1):
             if bossCounter == 0:
+                boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
                 pygame.event.set_allowed(ZOMBIERESPAWN)
                 boss_respawn(0,0)
                 bossCounter += 1
@@ -1284,7 +1359,7 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
+                boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
         
                         
             if event.type == pygame.KEYDOWN:
