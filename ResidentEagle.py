@@ -28,7 +28,7 @@ bg_scroll = 0
 background_prueba1 = pygame.image.load('assets/cuadricula.jpg')
 background_prueba = pygame.transform.scale(background_prueba1,(screen_width,screen_height))
 
-background1 = pygame.image.load('assets/cuadricula.jpg')
+background1 = pygame.image.load('assets/whiteBackground.jpg')
 background = pygame.transform.scale(background1,(screen_width,screen_height))
 
 
