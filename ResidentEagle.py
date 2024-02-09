@@ -31,8 +31,8 @@ background_prueba = pygame.transform.scale(background_prueba1,(screen_width,scre
 background1 = pygame.image.load('assets/marmol_background.jpg')
 background = pygame.transform.scale(background1,(screen_width,screen_height))
 
-background2 = pygame.image.load('assets/marmol_background_boss.jpg')
-boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
+background2 = pygame.image.load('assets/backgroundInferno1.jpg')
+background_inferno = pygame.transform.scale(background2,(screen_width,screen_height))
 
 backgroundPortal1 = pygame.image.load('assets/enteringThePortal1.jpg')
 backgroundPortal1 = pygame.transform.scale(backgroundPortal1,(screen_width,screen_height))
@@ -492,6 +492,8 @@ class Boss(Zombie):
         
     def shooted(self):
         self.lifes -= 1
+        if self.lifes == 50:
+            self.image = pygame.image.load('assets/diabloJefe.png')
         self.die()
         if self.lifes == 0:
             eagle.bossKills +=1
@@ -1338,7 +1340,7 @@ while running:
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel > 15000 and (bossCounter == 0 or bossCounter == 1):
             if bossCounter == 0:
-                boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
+                background_inferno = pygame.transform.scale(background2,(screen_width,screen_height))
                 pygame.event.set_allowed(ZOMBIERESPAWN)
                 boss_respawn(0,0)
                 bossCounter += 1
@@ -1347,7 +1349,7 @@ while running:
                 bossCounter += 1
              
         screen.fill('black')
-        screen.blit(boss_background,(0,0))
+        screen.blit(background_inferno,(0,0))
         
         # IMAGENES AL ENTRAR AL PORTAL
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
@@ -1372,9 +1374,9 @@ while running:
         shuriken_group.draw(screen)
         fire_group.draw(screen)
         
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
-        draw_text(f'Level: BOSS',text_font,(0,0,0),screen_width/2 - 40, 30)
+        draw_text(f'Lifes: {eagle.lifes}',text_font,(255,255,255),30,30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(255,255,255),screen_width - 150, 30)
+        draw_text(f'Level: BOSS',text_font,(255,255,255),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -1385,7 +1387,7 @@ while running:
                     screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
                 screen_height = event.h
                 screen_width = event.w
-                boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
+                background_inferno = pygame.transform.scale(background2,(screen_width,screen_height))
         
                         
             if event.type == pygame.KEYDOWN:
@@ -1476,6 +1478,7 @@ while running:
         
         screen.fill('black')
         screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
+        background = pygame.transform.scale(background_inferno,(screen_width,screen_height))
         
         enemies_group.draw(screen)
         player_group.draw(screen) #dibuja el grupo de player.
