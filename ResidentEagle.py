@@ -928,6 +928,8 @@ while running:
         corazon_group.draw(screen)
         shuriken_group.draw(screen)
         
+        background = pygame.transform.scale(background1,(screen_width,screen_height))
+        
         draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
         draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
         draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
