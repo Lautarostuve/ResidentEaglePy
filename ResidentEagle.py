@@ -257,9 +257,6 @@ class Gun(Shuriken):
         self.dy = math.sin(angle)*self.velocity
         
         
-
-              
-
 class FireBall(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y,pos_to_move):
         super().__init__()
@@ -1333,7 +1330,7 @@ while running:
         shuriken_group.update()
         puerta_group.update()
     
-    
+    #INFERNO
     #BOSS
     elif level == 5:
         enemies_to_kill = 154
@@ -1487,13 +1484,13 @@ while running:
         fire_group.draw(screen)
         shuriken_group.draw(screen)
         
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
+        draw_text(f'Lifes: {eagle.lifes}',text_font,(255,255,255),30,30)
+        draw_text(f'Kills: {eagle.kills}',text_font,(255,255,255),screen_width - 150, 30)
         
         if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
+            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, screen_height / 2)
         else:
-            draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
+            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
