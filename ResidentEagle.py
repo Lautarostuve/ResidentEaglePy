@@ -34,6 +34,12 @@ background = pygame.transform.scale(background1,(screen_width,screen_height))
 background2 = pygame.image.load('assets/marmol_background_boss.jpg')
 boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
 
+backgroundPortal1 = pygame.image.load('assets/enteringThePortal1.jpg')
+backgroundPortal1 = pygame.transform.scale(backgroundPortal1,(screen_width,screen_height))
+
+backgroundPortal2 = pygame.image.load('assets/enteringThePortal2.jpg')
+backgroundPortal2 = pygame.transform.scale(backgroundPortal2,(screen_width,screen_height))
+
 
 center = (screen_width/2,screen_height/2)
 
@@ -1330,7 +1336,7 @@ while running:
     elif level == 5:
         enemies_to_kill = 154
         
-        if pygame.time.get_ticks() - tiempo_cambio_nivel > 4000 and (bossCounter == 0 or bossCounter == 1):
+        if pygame.time.get_ticks() - tiempo_cambio_nivel > 15000 and (bossCounter == 0 or bossCounter == 1):
             if bossCounter == 0:
                 boss_background = pygame.transform.scale(background2,(screen_width,screen_height))
                 pygame.event.set_allowed(ZOMBIERESPAWN)
@@ -1343,8 +1349,16 @@ while running:
         screen.fill('black')
         screen.blit(boss_background,(0,0))
         
+        # IMAGENES AL ENTRAR AL PORTAL
+        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
+            backgroundPortal1 = pygame.transform.scale(backgroundPortal1,(screen_width,screen_height))
+            screen.blit(backgroundPortal1,(0,0))
+            
+        elif pygame.time.get_ticks() - tiempo_cambio_nivel < 10000:
+            backgroundPortal2 = pygame.transform.scale(backgroundPortal2,(screen_width,screen_height))
+            screen.blit(backgroundPortal2,(0,0))
         
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 4000:
+        elif pygame.time.get_ticks() - tiempo_cambio_nivel < 15000:
             if boss_sound_counter == 0:
                 boss_sound.play()
                 boss_sound_counter = 1
@@ -1418,7 +1432,7 @@ while running:
                 prisionero_group.update()
                 
             if event.type == ZOMBIERESPAWN: 
-                if pygame.time.get_ticks() - tiempo_cambio_nivel > 10000:
+                if pygame.time.get_ticks() - tiempo_cambio_nivel > 20000:
                     prisionero_respawn(1)
                     
             if event.type == FIRESPAWN:
@@ -1434,7 +1448,7 @@ while running:
                 for enemie in enemies_group:
                     enemie.kill()
                 puerta_no_creada = True
-                level = 0
+                level = 6
                 
                 
                 
