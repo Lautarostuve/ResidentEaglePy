@@ -80,7 +80,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 100
+        self.lifes = 1
         self.kills = 0
         
         self.downPressed = False
@@ -913,13 +913,9 @@ def fire_zombies_respawn(number):
         fire_zombie_group.add(fire_zombie)
         
         
-eagle = Player(screen_width/2,screen_height/2)
-player_group = pygame.sprite.Group()
-player_group.add(eagle)
-        
-inventory = Inventory()
-cross_group.add(inventory)
 
+
+# FUNCIONES UTILIZADAS EN EL BUCLE PRINCIPAL PARA SIMPLIFICAR CODIGO
 def eventsWhileRunning(event):
     global background
     global fullscreen
@@ -1001,6 +997,37 @@ def draw(color):
     else:
         draw_text(f'Level: {level}',text_font,(color,color,color),screen_width/2 - 40, 30)
        
+def next_level_and_respawn():
+    global level
+    global tiempo_cambio_nivel
+     #PARA PASAR AL SIGUIENTE NIVEL
+    if eagle.kills > enemies_to_kill:
+        for enemie in enemies_group:
+            enemie.kill()
+        for fire in fire_group:
+            fire.kill()
+        pygame.event.set_allowed(ZOMBIERESPAWN)
+        tiempo_cambio_nivel = pygame.time.get_ticks()  
+        level += 1
+            
+            #Para revivir
+    if eagle.lifes == 0:
+        for enemie in enemies_group:
+            enemie.kill()
+        for corazon in corazon_group:
+            corazon.kill()
+        eagle.kill()
+        inventory.kill()
+        pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
+        level = 0 
+
+def updating():
+    eagle.update()
+    cross_group.update()#SE ACTUALIZA EN CADA FRAME
+    corazon_group.update()
+    shuriken_group.update()
+    puerta_group.update()   
+    fire_group.update() 
 
 # BUCLE PRINCIPAL
 while running: 
@@ -1029,6 +1056,14 @@ while running:
                         
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_x:
+                    
+                    eagle = Player(screen_width/2,screen_height/2)
+                    player_group = pygame.sprite.Group()
+                    player_group.add(eagle)
+        
+                    inventory = Inventory()
+                    cross_group.add(inventory)
+                    
                     level = 1
                 if event.key == pygame.K_l:
                     fullscreen = not fullscreen
@@ -1057,28 +1092,10 @@ while running:
                     pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
-            #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills > enemies_to_kill:
-                for enemie in enemies_group:
-                    enemie.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN)
-                tiempo_cambio_nivel = pygame.time.get_ticks()  
-                level = 2
-            
-            #Para revivir
-            if eagle.lifes == 0:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for corazon in corazon_group:
-                    corazon.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                level = 0
+        next_level_and_respawn()
                 
             
-        eagle.update()       
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
+        updating()
         
     elif level == 2:
         enemies_to_kill = 80
@@ -1102,28 +1119,10 @@ while running:
                         pygame.event.set_blocked(ZOMBIERESPAWN)
 
             
-            #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills > enemies_to_kill:
-                for enemie in enemies_group:
-                    enemie.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN)
-                tiempo_cambio_nivel = pygame.time.get_ticks()  
-                level = 3
-            
-            #Para revivir
-            if eagle.lifes == 0:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for corazon in corazon_group:
-                    corazon.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                level = 0
+        next_level_and_respawn()
                 
             
-        eagle.update()       
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
+        updating()
         
     elif level == 3:
         enemies_to_kill = 120
@@ -1149,27 +1148,10 @@ while running:
 
             
             #PARA PASAR AL SIGUIENTE NIVEL
-            if eagle.kills > enemies_to_kill:
-                for enemie in enemies_group:
-                    enemie.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN)
-                tiempo_cambio_nivel = pygame.time.get_ticks()  
-                level = 4
-            
-            #Para revivir
-            if eagle.lifes == 0:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for corazon in corazon_group:
-                    corazon.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                level = 0
+        next_level_and_respawn()
                 
             
-        eagle.update()       
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()     
+        updating()   
         
     elif level == 4:
         enemies_to_kill = 150
@@ -1212,11 +1194,7 @@ while running:
             
             
             
-        eagle.update()
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
-        puerta_group.update()
+        updating()
     
     #INFERNO
     #BOSS
@@ -1300,6 +1278,8 @@ while running:
                     corazon.kill()
                 for bullet in bullet_group:
                     bullet.kill()
+                eagle.kill()
+                inventory.kill()
                 puerta_no_creada = True
                 pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
                 bossCounter = 0
@@ -1307,10 +1287,7 @@ while running:
             
             
             
-        eagle.update()
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
+        updating()
         
     elif level == 6:
         enemies_to_kill = 190
@@ -1339,31 +1316,11 @@ while running:
             
             
                     
-            if eagle.kills > enemies_to_kill:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for fire in fire_group:
-                    fire.kill()
-                pygame.event.set_allowed(ZOMBIERESPAWN)
-                level = 7
-                
-            if eagle.lifes == 0:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for corazon in corazon_group:
-                    corazon.kill()
-                puerta_no_creada = True
-                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                level = 0
+        next_level_and_respawn()
             
             
             
-        eagle.update()
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
-        puerta_group.update()   
-        fire_group.update() 
+        updating()
     
     elif level == 7:
         enemies_to_kill = 230
@@ -1372,9 +1329,7 @@ while running:
         
         for event in pygame.event.get():
             eventsWhileRunning(event)
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
+            
                 
             if event.type == ZOMBIEMOVEMENT:
                 enemies_group.update()
@@ -1399,30 +1354,11 @@ while running:
             
             
                     
-            if eagle.kills > enemies_to_kill:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for fire in fire_group:
-                    fire.kill()
-                level = 0
-                
-            if eagle.lifes == 0:
-                for enemie in enemies_group:
-                    enemie.kill()
-                for corazon in corazon_group:
-                    corazon.kill()
-                puerta_no_creada = True
-                pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
-                level = 0
+        next_level_and_respawn()
             
             
             
-        eagle.update()
-        cross_group.update()#SE ACTUALIZA EN CADA FRAME
-        corazon_group.update()
-        shuriken_group.update()
-        puerta_group.update()   
-        fire_group.update() 
+        updating()
         
         
         
