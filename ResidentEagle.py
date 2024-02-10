@@ -80,7 +80,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 1
+        self.lifes = 100
         self.kills = 0
         
         self.downPressed = False
@@ -1287,7 +1287,11 @@ while running:
             
             
             
-        updating()
+        eagle.update()
+        cross_group.update()#SE ACTUALIZA EN CADA FRAME
+        corazon_group.update()
+        shuriken_group.update()
+        puerta_group.update() 
         
     elif level == 6:
         enemies_to_kill = 190
