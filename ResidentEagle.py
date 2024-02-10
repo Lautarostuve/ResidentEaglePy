@@ -4,6 +4,10 @@ import random
 import Menu
 import levels
 import math
+
+# IDEAS: MEJORAR CODIGO
+# CREAR UNA ESPADA
+
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
 screen_width = 1400
@@ -916,6 +920,87 @@ player_group.add(eagle)
 inventory = Inventory()
 cross_group.add(inventory)
 
+def eventsWhileRunning(event):
+    global background
+    global fullscreen
+    global running
+    global screen
+    global screen_height
+    global screen_width
+    
+    if event.type == pygame.QUIT:
+        running = False
+                
+    if event.type == pygame.VIDEORESIZE:
+        if not fullscreen:
+            screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
+        screen_height = event.h
+        screen_width = event.w
+        background = pygame.transform.scale(background1,(screen_width,screen_height))
+                        
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_w:
+            eagle.upPressed = True 
+        if event.key == pygame.K_a:
+            eagle.leftPressed = True  
+        if event.key == pygame.K_d:
+            eagle.rightPressed = True   
+        if event.key == pygame.K_s:
+            eagle.downPressed = True
+                #Para poner fullscreen apreto L    
+        if event.key == pygame.K_l:
+            fullscreen = not fullscreen
+            if fullscreen:
+                screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
+            else:
+                screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
+                        
+        if event.key == pygame.K_1:
+            inventory.update1()
+                    
+        if event.key == pygame.K_2:
+            inventory.update2()
+                    
+            
+    if event.type == pygame.KEYUP:
+        if event.key == pygame.K_w:
+            eagle.upPressed = False   
+        if event.key == pygame.K_a:
+            eagle.leftPressed = False
+        if event.key == pygame.K_d:
+            eagle.rightPressed = False
+        if event.key == pygame.K_s:
+            eagle.downPressed = False
+                
+    if event.type == pygame.MOUSEBUTTONDOWN:
+        crosshair.shoot()
+
+def draw(color):
+    global background
+    
+    screen.fill('black')
+    screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
+    enemies_group.draw(screen)
+    player_group.draw(screen) #dibuja el grupo de player.
+    cross_group.draw(screen)
+    corazon_group.draw(screen)
+    shuriken_group.draw(screen)
+    fire_group.draw(screen)
+    puerta_group.draw(screen)
+
+    if color == 255:
+        background = pygame.transform.scale(background2,(screen_width,screen_height))
+    else:
+        background = pygame.transform.scale(background1,(screen_width,screen_height))
+    
+    draw_text(f'Lifes: {eagle.lifes}',text_font,(color,color,color),30,30)
+    draw_text(f'Kills: {eagle.kills}',text_font,(color,color,color),screen_width - 150, 30)
+    
+    if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
+        draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
+    else:
+        draw_text(f'Level: {level}',text_font,(color,color,color),screen_width/2 - 40, 30)
+       
 
 # BUCLE PRINCIPAL
 while running: 
@@ -952,71 +1037,13 @@ while running:
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-    elif level == 7:
+    elif level == 1:
         enemies_to_kill = 40
 
-        screen.fill('black')
-        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
-        enemies_group.draw(screen)
-        player_group.draw(screen) #dibuja el grupo de player.
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        shuriken_group.draw(screen)
-        
-        background = pygame.transform.scale(background1,(screen_width,screen_height))
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
-        draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
+        draw(0)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-        
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
+            eventsWhileRunning(event)
                 
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
@@ -1056,69 +1083,11 @@ while running:
     elif level == 2:
         enemies_to_kill = 80
 
-        screen.fill('black')
-        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
-        enemies_group.draw(screen)
-        player_group.draw(screen) #dibuja el grupo de player.
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        shuriken_group.draw(screen)
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
-        
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
-        else:
-            draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
+        draw(0)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+            eventsWhileRunning(event)
                 
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
                 
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
@@ -1159,69 +1128,11 @@ while running:
     elif level == 3:
         enemies_to_kill = 120
 
-        screen.fill('black')
-        screen.blit(background,(0,0))
-        enemies_group.draw(screen)
-        player_group.draw(screen) 
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        shuriken_group.draw(screen)
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
-
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
-        else:
-            draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
+        draw(0)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+            eventsWhileRunning(event)
                 
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
                 
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
@@ -1263,71 +1174,11 @@ while running:
     elif level == 4:
         enemies_to_kill = 150
         
-        screen.fill('black')
-        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
+        draw(0)
         
-        enemies_group.draw(screen)
-        player_group.draw(screen) #dibuja el grupo de player.
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        shuriken_group.draw(screen)
-        puerta_group.draw(screen)
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(0,0,0),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(0,0,0),screen_width - 150, 30)
-        
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,0,0),screen_width/2 - 40, screen_height / 2)
-        else:
-            draw_text(f'Level: {level}',text_font,(0,0,0),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
+            eventsWhileRunning(event)
                 
             if event.type == ZOMBIEMOVEMENT:
                 zombie_group.update()
@@ -1413,53 +1264,7 @@ while running:
         draw_text(f'Level: BOSS',text_font,(255,255,255),screen_width/2 - 40, 30)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background_inferno = pygame.transform.scale(background2,(screen_width,screen_height))
-        
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
+            eventsWhileRunning(event)
                 
             if event.type == BOSSMOVEMENT:
                 boss_group.update()
@@ -1510,72 +1315,10 @@ while running:
     elif level == 6:
         enemies_to_kill = 190
         
-        screen.fill('black')
-        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
-        background = pygame.transform.scale(background_inferno,(screen_width,screen_height))
-        
-        enemies_group.draw(screen)
-        player_group.draw(screen) #dibuja el grupo de player.
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        fire_group.draw(screen)
-        shuriken_group.draw(screen)
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(255,255,255),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(255,255,255),screen_width - 150, 30)
-        
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, screen_height / 2)
-        else:
-            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, 30)
+        draw(255)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
-                
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                crosshair.shoot()
+            eventsWhileRunning(event)
                 
             if event.type == ZOMBIEMOVEMENT:
                 enemies_group.update()
@@ -1601,6 +1344,7 @@ while running:
                     enemie.kill()
                 for fire in fire_group:
                     fire.kill()
+                pygame.event.set_allowed(ZOMBIERESPAWN)
                 level = 7
                 
             if eagle.lifes == 0:
@@ -1621,72 +1365,13 @@ while running:
         puerta_group.update()   
         fire_group.update() 
     
-    elif level == 1:
+    elif level == 7:
         enemies_to_kill = 230
         
-        screen.fill('black')
-        screen.blit(background,(0,0))# blit posiciona la imagen del background dentro del espacio de screen.
-        background = pygame.transform.scale(background_inferno,(screen_width,screen_height))
-        
-        enemies_group.draw(screen)
-        player_group.draw(screen) #dibuja el grupo de player.
-        cross_group.draw(screen)
-        corazon_group.draw(screen)
-        fire_group.draw(screen)
-        shuriken_group.draw(screen)
-        
-        draw_text(f'Lifes: {eagle.lifes}',text_font,(255,255,255),30,30)
-        draw_text(f'Kills: {eagle.kills}',text_font,(255,255,255),screen_width - 150, 30)
-        
-        if pygame.time.get_ticks() - tiempo_cambio_nivel < 5000:
-            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, screen_height / 2)
-        else:
-            draw_text(f'Level: {level}',text_font,(255,255,255),screen_width/2 - 40, 30)
+        draw(255)
         
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-                
-            if event.type == pygame.VIDEORESIZE:
-                if not fullscreen:
-                    screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
-                screen_height = event.h
-                screen_width = event.w
-                background = pygame.transform.scale(background1,(screen_width,screen_height))
-                        
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = True 
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = True  
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = True   
-                if event.key == pygame.K_s:
-                    eagle.downPressed = True
-                #Para poner fullscreen apreto L    
-                if event.key == pygame.K_l:
-                    fullscreen = not fullscreen
-                    if fullscreen:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.FULLSCREEN)
-                    else:
-                        screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
-                        
-                if event.key == pygame.K_1:
-                    inventory.update1()
-                    
-                if event.key == pygame.K_2:
-                    inventory.update2()
-                    
-            
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_w:
-                    eagle.upPressed = False   
-                if event.key == pygame.K_a:
-                    eagle.leftPressed = False
-                if event.key == pygame.K_d:
-                    eagle.rightPressed = False
-                if event.key == pygame.K_s:
-                    eagle.downPressed = False
+            eventsWhileRunning(event)
                 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 crosshair.shoot()
