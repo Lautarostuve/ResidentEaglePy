@@ -5,7 +5,7 @@ import Menu
 import levels
 import math
 
-# IDEAS: MEJORAR CODIGO
+# IDEAS: 
 # CREAR UNA ESPADA
 
 # FUNCIONES BASICAS DE PYGAME
@@ -184,6 +184,10 @@ class Crosshair(pygame.sprite.Sprite):
             gun = Gun(eagle.x + 30,eagle.y +30,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
             shuriken_group.add(gun)
             
+        if eagle.gun == 'Katana':
+            katana = Katana(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
+            shuriken_group.add(katana)
+            
             
         
     def update(self):
@@ -208,6 +212,7 @@ class Shuriken(pygame.sprite.Sprite):
         
 
         angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
+        print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
 
@@ -260,7 +265,56 @@ class Gun(Shuriken):
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
         
+ 
+class Katana(Shuriken):
+    def __init__(self,pos_x,pos_y,pos_to_move_x,pos_to_move_y):
+        super().__init__(pos_x,pos_y,pos_to_move_x,pos_to_move_y)
+        self.image = pygame.image.load('assets/katana_primer_0.png')
+        self.rect = self.image.get_rect(center = (pos_x,pos_y))
+        self.position_to_move_x = pos_to_move_x
+        self.position_to_move_y = pos_to_move_y
+        self.current = 0
+        self.x = pos_x
+        self.y = pos_y
+       
         
+        self.sound = pygame.mixer.Sound('assets/gunshot.wav')
+        
+        angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
+        self.dx = math.cos(angle)*self.velocity
+        self.dy = math.sin(angle)*self.velocity
+        
+        if angle > -1.56 and angle <= 0:
+            self.type = 1
+            self.x = pos_x 
+            self.y = pos_y 
+            self.rect = self.image.get_rect(center = (self.x,self.y))
+
+        self.sprites = []
+        self.sprite_append()
+    
+    def sprite_append(self):
+        if self.type == 1:
+            self.sprites.append(pygame.image.load('assets/katana_primer_0.png'))
+            self.sprites.append(pygame.image.load('assets/katana_primer_1.png'))
+            self.sprites.append(pygame.image.load('assets/katana_primer_2.png'))
+            self.sprites.append(pygame.image.load('assets/katana_primer_3.png'))
+            self.sprites.append(pygame.image.load('assets/katana_primer_4.png'))
+            self.sprites.append(pygame.image.load('assets/katana_primer_5.png'))
+            
+    def update(self):
+        
+        self.current += 0.7
+                
+        if self.current >= len(self.sprites):
+            self.kill()
+        else: 
+            self.image = self.sprites[int(self.current)]
+            self.rect = self.image.get_rect(center = (self.x + 50,self.y))
+                 
+        self.attack()
+        
+            
 class FireBall(pygame.sprite.Sprite):
     def __init__(self,pos_x,pos_y,pos_to_move):
         super().__init__()
@@ -1029,6 +1083,8 @@ def updating():
     puerta_group.update()   
     fire_group.update() 
 
+
+
 # BUCLE PRINCIPAL
 while running: 
     #MENU PRINCIPAL
@@ -1359,8 +1415,6 @@ while running:
             
                     
         next_level_and_respawn()
-            
-            
             
         updating()
         
