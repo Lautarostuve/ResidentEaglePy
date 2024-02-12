@@ -931,8 +931,6 @@ class Inventory(pygame.sprite.Sprite):
         if eagle.unlock_gunshot:
             self.current = 1
             eagle.gun = 'Gun'
-        else:
-            self.current = 0
             
     def update3(self):
         if eagle.unlock_katana:
@@ -1492,7 +1490,15 @@ while running:
             
         updating()
         
+    elif level == 8:
+        screen.fill('black')
+        screen.blit(background,(0,0))
         
+        background = pygame.image.load('assets/end_background.jpg')
+        background = pygame.transform.scale(background,(screen_width,screen_height))
+        
+        for event in pygame.event.get():
+            eventsWhileRunning(event)
         
     pygame.display.flip()        
     clock.tick(60) #Va a 60fps
