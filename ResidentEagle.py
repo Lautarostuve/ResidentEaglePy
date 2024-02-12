@@ -89,6 +89,7 @@ class Player(pygame.sprite.Sprite):
         self.rightPressed = False
         
         self.unlock_gunshot = False
+        self.unlock_katana =False
         
         self.last ='r'
         
@@ -187,6 +188,7 @@ class Crosshair(pygame.sprite.Sprite):
         if eagle.gun == 'Katana':
             katana = Katana(eagle.x,eagle.y,pygame.mouse.get_pos()[0],pygame.mouse.get_pos()[1])
             shuriken_group.add(katana)
+            katana.sound.play()
             
             
         
@@ -212,7 +214,6 @@ class Shuriken(pygame.sprite.Sprite):
         
 
         angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
-        print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
 
@@ -278,7 +279,7 @@ class Katana(Shuriken):
         self.y = pos_y
        
         
-        self.sound = pygame.mixer.Sound('assets/gunshot.wav')
+        self.sound = pygame.mixer.Sound('assets/katana_shoot.mp3')
         
         angle = math.atan2(pos_to_move_y - pos_y, pos_to_move_x - pos_x)
         self.dx = math.cos(angle)*self.velocity
@@ -286,9 +287,15 @@ class Katana(Shuriken):
         
         if angle > -1.56 and angle <= 0:
             self.type = 1
-            self.x = pos_x 
-            self.y = pos_y 
-            self.rect = self.image.get_rect(center = (self.x,self.y))
+        
+        if angle <= -1.56:
+            self.type = 2
+        
+        if angle >= 1.56:
+            self.type = 3
+        
+        if angle < 1.56 and angle > 0:
+            self.type = 4 
 
         self.sprites = []
         self.sprite_append()
@@ -302,15 +309,47 @@ class Katana(Shuriken):
             self.sprites.append(pygame.image.load('assets/katana_primer_4.png'))
             self.sprites.append(pygame.image.load('assets/katana_primer_5.png'))
             
+        elif self.type == 2:
+            self.sprites.append(pygame.image.load('assets/katana_segundo_0.png'))
+            self.sprites.append(pygame.image.load('assets/katana_segundo_1.png'))
+            self.sprites.append(pygame.image.load('assets/katana_segundo_2.png'))
+            self.sprites.append(pygame.image.load('assets/katana_segundo_3.png'))
+            self.sprites.append(pygame.image.load('assets/katana_segundo_4.png'))
+            self.sprites.append(pygame.image.load('assets/katana_segundo_5.png'))
+        
+        elif self.type == 3:
+            self.sprites.append(pygame.image.load('assets/katana_tercero_0.png'))
+            self.sprites.append(pygame.image.load('assets/katana_tercero_1.png'))
+            self.sprites.append(pygame.image.load('assets/katana_tercero_2.png'))
+            self.sprites.append(pygame.image.load('assets/katana_tercero_3.png'))
+            self.sprites.append(pygame.image.load('assets/katana_tercero_4.png'))
+            self.sprites.append(pygame.image.load('assets/katana_tercero_5.png'))
+        
+        elif self.type == 4:
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_0.png'))
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_1.png'))
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_2.png'))
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_3.png'))
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_4.png'))
+            self.sprites.append(pygame.image.load('assets/katana_cuarto_5.png'))
+            
+            
     def update(self):
         
-        self.current += 0.7
+        self.current += 0.6
                 
         if self.current >= len(self.sprites):
             self.kill()
         else: 
             self.image = self.sprites[int(self.current)]
-            self.rect = self.image.get_rect(center = (self.x + 50,self.y))
+            if self.type == 1:
+                self.rect = self.image.get_rect(left = self.x + 20, bottom = self.y + 40)
+            if self.type == 2:
+                self.rect = self.image.get_rect(right = self.x - 20, bottom  = self.y  + 40)
+            if self.type == 3:
+                self.rect = self.image.get_rect(right = self.x - 20, top  = self.y)
+            if self.type == 4:
+                self.rect = self.image.get_rect(left = self.x + 20, top  = self.y)
                  
         self.attack()
         
@@ -479,6 +518,7 @@ class Zombie(pygame.sprite.Sprite):
             m = random.randrange(0,luck)
             o = random.randrange(0,luck)
             p = random.randrange(0,luck * 2)
+            q = random.randrange(0,luck * 3)
             if n == 1:
                 corazon = Corazon(self.x,self.y) #Cuando muere hay una posibilidad de que aparezca un corazon
                 corazon_group.add(corazon)
@@ -491,6 +531,10 @@ class Zombie(pygame.sprite.Sprite):
             if p == 1:
                 gunshot = Gunshot_in_floor(self.x,self.y)
                 corazon_group.add(gunshot)
+            if q == 1:
+                katana = Katana_in_floor(self.x,self.y)
+                corazon_group.add(katana)
+                
             self.kill()
             eagle.kills += 1
            
@@ -793,6 +837,30 @@ class Gunshot_in_floor(Agua):
         eagle.unlock_gunshot = True
         inventory.current = 1
     
+
+class Katana_in_floor(Agua):
+    def __init__(self,pos_x,pos_y):
+        super().__init__(pos_x,pos_y)
+        self.image = pygame.image.load('assets/corazon.png')
+        self.rect = self.image.get_rect()
+        self.rect.center = [pos_x,pos_y]
+        self.x = pos_x
+        self.y = pos_y
+        self.sound = pygame.mixer.Sound('assets/katana.mp3')
+    
+        self.sprites = []
+        self.sprites.append(pygame.image.load('assets/katana.png'))
+        
+
+        self.current = 0
+        self.animation = 0 
+        self.image = self.sprites[self.current]
+        
+    def action(self):
+        self.sound.play()
+        eagle.gun = 'Katana'
+        eagle.unlock_katana = True
+        inventory.current = 2
     
 
 class Puerta(pygame.sprite.Sprite):
@@ -836,14 +904,14 @@ class Puerta(pygame.sprite.Sprite):
 class Inventory(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
-        self.image =pygame.image.load('assets/inventory1.png')
+        self.image =pygame.image.load('assets/shuriken_inventory.png')
         self.rect = self.image.get_rect()
         self.rect.center = [200 , screen_height - 100]
         
         self.sprites = []
-        self.sprites.append(pygame.image.load('assets/inventory1.png'))
-        self.sprites.append(pygame.image.load('assets/inventory3.png'))
-        self.sprites.append(pygame.image.load('assets/inventory4.png'))
+        self.sprites.append(pygame.image.load('assets/shuriken_inventory.png'))
+        self.sprites.append(pygame.image.load('assets/gunshot_inventory.png'))
+        self.sprites.append(pygame.image.load('assets/katana_inventory.png'))
     
 
         self.current = 0 
@@ -856,11 +924,8 @@ class Inventory(pygame.sprite.Sprite):
         self.image = self.sprites[int(self.current)]
             
     def update1(self):
-        if eagle.unlock_gunshot:
-            self.current = 2
-            eagle.gun = 'Shuriken'
-        else:
-            self.current = 0  
+        self.current = 0
+        eagle.gun = 'Shuriken'
     
     def update2(self):
         if eagle.unlock_gunshot:
@@ -868,6 +933,12 @@ class Inventory(pygame.sprite.Sprite):
             eagle.gun = 'Gun'
         else:
             self.current = 0
+            
+    def update3(self):
+        if eagle.unlock_katana:
+            self.current = 2
+            eagle.gun = 'Katana'
+        
     
     
     
@@ -1010,6 +1081,9 @@ def eventsWhileRunning(event):
                     
         if event.key == pygame.K_2:
             inventory.update2()
+            
+        if event.key == pygame.K_3:
+            inventory.update3()
                     
             
     if event.type == pygame.KEYUP:
