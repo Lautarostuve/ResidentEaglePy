@@ -225,6 +225,10 @@ class Shuriken(pygame.sprite.Sprite):
         self.y += int(self.dy)
         
         self.rect.center = (self.x,self.y)
+        #ROTACION DEL SHURIKEN CUANDO SE MUEVE
+        if self.count % 8 == 0:
+            self.image = pygame.transform.rotate(self.image,20)
+            
         
         self.attack()
         
@@ -303,40 +307,56 @@ class Katana(Shuriken):
     def sprite_append(self):
         if self.type == 1:
             self.sprites.append(pygame.image.load('assets/katana_primer_0.png'))
-            self.sprites.append(pygame.image.load('assets/katana_primer_1.png'))
-            self.sprites.append(pygame.image.load('assets/katana_primer_2.png'))
-            self.sprites.append(pygame.image.load('assets/katana_primer_3.png'))
-            self.sprites.append(pygame.image.load('assets/katana_primer_4.png'))
-            self.sprites.append(pygame.image.load('assets/katana_primer_5.png'))
+            self.sprites.append(pygame.transform.rotate(self.image,-10))
+            self.sprites.append(pygame.transform.rotate(self.image,-20))
+            self.sprites.append(pygame.transform.rotate(self.image,-30))
+            self.sprites.append(pygame.transform.rotate(self.image,-40))
+            self.sprites.append(pygame.transform.rotate(self.image,-50))
+            self.sprites.append(pygame.transform.rotate(self.image,-60))
+            self.sprites.append(pygame.transform.rotate(self.image,-70))
+            self.sprites.append(pygame.transform.rotate(self.image,-80))
+            self.sprites.append(pygame.transform.rotate(self.image,-90))
             
         elif self.type == 2:
             self.sprites.append(pygame.image.load('assets/katana_segundo_0.png'))
-            self.sprites.append(pygame.image.load('assets/katana_segundo_1.png'))
-            self.sprites.append(pygame.image.load('assets/katana_segundo_2.png'))
-            self.sprites.append(pygame.image.load('assets/katana_segundo_3.png'))
-            self.sprites.append(pygame.image.load('assets/katana_segundo_4.png'))
-            self.sprites.append(pygame.image.load('assets/katana_segundo_5.png'))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],10))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],20))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],30))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],40))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],50))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],60))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],70))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],80))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],90))
         
         elif self.type == 3:
             self.sprites.append(pygame.image.load('assets/katana_tercero_0.png'))
-            self.sprites.append(pygame.image.load('assets/katana_tercero_1.png'))
-            self.sprites.append(pygame.image.load('assets/katana_tercero_2.png'))
-            self.sprites.append(pygame.image.load('assets/katana_tercero_3.png'))
-            self.sprites.append(pygame.image.load('assets/katana_tercero_4.png'))
-            self.sprites.append(pygame.image.load('assets/katana_tercero_5.png'))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-10))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-20))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-30))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-40))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-50))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-60))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-70))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-80))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],-90))
         
         elif self.type == 4:
             self.sprites.append(pygame.image.load('assets/katana_cuarto_0.png'))
-            self.sprites.append(pygame.image.load('assets/katana_cuarto_1.png'))
-            self.sprites.append(pygame.image.load('assets/katana_cuarto_2.png'))
-            self.sprites.append(pygame.image.load('assets/katana_cuarto_3.png'))
-            self.sprites.append(pygame.image.load('assets/katana_cuarto_4.png'))
-            self.sprites.append(pygame.image.load('assets/katana_cuarto_5.png'))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],10))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],20))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],30))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],40))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],50))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],60))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],70))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],80))
+            self.sprites.append(pygame.transform.rotate(self.sprites[0],90))
             
             
     def update(self):
         
-        self.current += 0.6
+        self.current += 0.8
                 
         if self.current >= len(self.sprites):
             self.kill()
