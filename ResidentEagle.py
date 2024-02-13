@@ -1202,7 +1202,7 @@ while running:
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-    elif level == 2:
+    elif level == 1:
         enemies_to_kill = 40
 
         draw(0)
@@ -1470,7 +1470,7 @@ while running:
                 
             if event.type == ZOMBIERESPAWN: 
                 if pygame.time.get_ticks() - tiempo_cambio_nivel > 5000:
-                    fire_zombies_respawn(3)
+                    fire_zombies_respawn(2)
                     if eagle.kills == enemies_to_kill:
                         pygame.event.set_blocked(ZOMBIERESPAWN)
                         
