@@ -1126,6 +1126,7 @@ def draw(color):
 def next_level_and_respawn():
     global level
     global tiempo_cambio_nivel
+    global bossCounter
      #PARA PASAR AL SIGUIENTE NIVEL
     if eagle.kills > enemies_to_kill:
         for enemie in enemies_group:
@@ -1144,6 +1145,7 @@ def next_level_and_respawn():
             corazon.kill()
         eagle.kill()
         inventory.kill()
+        bossCounter = 0
         pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
         level = 0 
 
@@ -1200,7 +1202,7 @@ while running:
                     else:
                         screen = pygame.display.set_mode((screen.get_width(),screen.get_height()),pygame.RESIZABLE)
             
-    elif level == 1:
+    elif level == 2:
         enemies_to_kill = 40
 
         draw(0)
@@ -1491,6 +1493,7 @@ while running:
         updating()
         
     elif level == 8:
+        
         screen.fill('black')
         screen.blit(background,(0,0))
         
@@ -1499,7 +1502,20 @@ while running:
         
         for event in pygame.event.get():
             eventsWhileRunning(event)
-        
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:
+                    for enemie in enemies_group:
+                        enemie.kill()
+                    for corazon in corazon_group:
+                        corazon.kill()
+                    eagle.kill()
+                    inventory.kill()
+                    bossCounter = 0
+                    pygame.event.set_allowed(ZOMBIERESPAWN) #Esto es por si se habian matado a los zombies suficientes pero se muere antes de llegar al siguiente nivel
+                    level = 0
+            
+            
     pygame.display.flip()        
     clock.tick(60) #Va a 60fps
         
