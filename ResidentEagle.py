@@ -94,7 +94,7 @@ class Player(pygame.sprite.Sprite):
         
         self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
         
-        self.gun = 'Gun'
+        self.gun = 'Shuriken'
         
         self.bossKills = 0
        
