@@ -6,7 +6,6 @@ import levels
 import math
 
 # IDEAS: 
-# CREAR UNA ESPADA
 
 # FUNCIONES BASICAS DE PYGAME
 #things for initialize the game
@@ -80,7 +79,7 @@ class Player(pygame.sprite.Sprite):
         self.count = 0
         self.momento_del_ataque = 0
         #Cuidado porque puede estar en inmortal
-        self.lifes = 100
+        self.lifes = 1
         self.kills = 0
         
         self.downPressed = False
