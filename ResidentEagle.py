@@ -94,7 +94,7 @@ class Player(pygame.sprite.Sprite):
         
         self.hurt_sound =pygame.mixer.Sound('assets/eagle_hurt.mp3')
         
-        self.gun = 'Shuriken'
+        self.gun = 'Gun'
         
         self.bossKills = 0
        
@@ -216,6 +216,9 @@ class Shuriken(pygame.sprite.Sprite):
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
 
+    def rotate(self):
+        if self.count % 8 == 0:
+            self.image = pygame.transform.rotate(self.image,20)
     
     def update(self):
         self.count += 1
@@ -225,9 +228,7 @@ class Shuriken(pygame.sprite.Sprite):
         
         self.rect.center = (self.x,self.y)
         #ROTACION DEL SHURIKEN CUANDO SE MUEVE
-        if self.count % 8 == 0:
-            self.image = pygame.transform.rotate(self.image,20)
-            
+        self.rotate()
         
         self.attack()
         
@@ -268,6 +269,9 @@ class Gun(Shuriken):
         print(angle)
         self.dx = math.cos(angle)*self.velocity
         self.dy = math.sin(angle)*self.velocity
+        
+    def rotate(self):
+        pass
         
  
 class Katana(Shuriken):
@@ -351,7 +355,7 @@ class Katana(Shuriken):
             self.sprites.append(pygame.transform.rotate(self.sprites[0],70))
             self.sprites.append(pygame.transform.rotate(self.sprites[0],80))
             self.sprites.append(pygame.transform.rotate(self.sprites[0],90))
-            
+    
             
     def update(self):
         
